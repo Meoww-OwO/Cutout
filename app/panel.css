@@ -1,0 +1,369 @@
+dialog
+{
+    width: min(488px, 100% - 28px);
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: 9px;
+    letter-spacing: -0.015em;
+    font-size: 14px;
+}
+
+dialog::backdrop
+{
+    background: rgb(0 0 0 / 38%);
+}
+
+.panel
+{
+    --inset: 25px;
+    display: flex;
+    flex-direction: column;
+    max-height: min(860px, 100dvh - 44px);
+}
+
+.panel-top, .tabs, .segments, .range span, .saved li, .select-preset, .notice
+{
+    display: flex;
+    align-items: center;
+}
+
+.panel-top, .panel footer .row, .range span, .select-preset
+{
+    justify-content: space-between;
+}
+
+.panel-top
+{
+    padding: 15px calc(var(--inset) - 11px) 6px var(--inset);
+}
+
+h2
+{
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.045em;
+}
+
+.tabs
+{
+    gap: 24px;
+    border-bottom: 1px solid var(--line);
+    padding: 0 var(--inset);
+}
+
+.tabs button
+{
+    height: 44px;
+    gap: 7px;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+}
+
+.tabs button[aria-pressed="true"]
+{
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+}
+
+.panel .lucide
+{
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.9;
+}
+
+.panel-top .lucide
+{
+    height: 22px;
+    width: 22px;
+}
+
+.scroll
+{
+    padding: 22px var(--inset);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.controls, .block, .range, .field, .save-wrap
+{
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.block
+{
+    align-items: stretch;
+}
+
+.controls
+{
+    gap: 22px;
+}
+
+.block + .block
+{
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+}
+
+h3, .field, .save-wrap > label
+{
+    font-size: 14px;
+    font-weight: 610;
+    letter-spacing: -0.02em;
+}
+
+.segments
+{
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.segments button
+{
+    min-height: 38px;
+    padding: 0 6px;
+    font-size: 13px;
+    gap: 7px;
+    flex: 1;
+    border-radius: 0;
+}
+
+.segments button[aria-pressed="true"]
+{
+    color: var(--paper);
+    background: var(--ink);
+}
+
+.segments button:focus-visible
+{
+    outline-color: var(--muted);
+    outline-offset: -4px;
+}
+
+small, .notice, .camera p
+{
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+.notice
+{
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.notice:first-child
+{
+    margin-bottom: 12px;
+}
+
+.field
+{
+    margin-top: 5px;
+}
+
+select, input[type="text"]
+{
+    width: 100%;
+    height: 42px;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 450;
+    border-radius: var(--radius);
+    padding: 0 10px;
+    text-overflow: ellipsis;
+}
+
+.input-button
+{
+    position: relative;
+    overflow: hidden;
+}
+
+.input-button input
+{
+    cursor: pointer;
+    opacity: 0;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.input-button.text-btn
+{
+    align-self: flex-start;
+    min-height: 24px;
+}
+
+.row
+{
+    gap: 9px;
+}
+
+.equal > *
+{
+    flex: 1;
+}
+
+.wrap
+{
+    flex-wrap: wrap;
+}
+
+.range
+{
+    gap: 5px;
+    margin-top: 5px;
+    font-size: 13px;
+    font-weight: 510;
+}
+
+output
+{
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+
+input[type="range"], input[type="checkbox"]
+{
+    margin: 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+    height: 21px;
+}
+
+input[type="checkbox"]
+{
+    height: 16px;
+    width: 16px;
+}
+
+.toggle
+{
+    cursor: pointer;
+    min-height: 28px;
+    font-size: 13px;
+}
+
+.panel footer
+{
+    padding: 14px var(--inset);
+    border-top: 1px solid var(--line);
+}
+
+.panel .primary, .panel .secondary
+{
+    min-height: 42px;
+    font-size: 14px;
+    gap: 7px;
+    padding: 0 14px;
+}
+
+.panel footer .primary
+{
+    min-width: 128px;
+}
+
+.saved
+{
+    list-style: none;
+    padding: 0;
+}
+
+.saved li
+{
+    border-bottom: 1px solid var(--line);
+}
+
+.saved .icon
+{
+    width: 38px;
+}
+
+.select-preset
+{
+    flex: 1;
+    min-width: 0;
+    padding: 9px 5px;
+    min-height: 44px;
+}
+
+.select-preset span
+{
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.qr, .camera
+{
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.qr img
+{
+    width: min(100%, 270px);
+    image-rendering: pixelated;
+}
+
+.camera video
+{
+    width: min(100%, 300px);
+    max-height: 230px;
+    background-color: var(--canvas);
+}
+
+@media (max-width: 520px)
+{
+    .panel
+    {
+        --inset: 17px;
+        max-height: calc(100dvh - 24px);
+    }
+
+    select, input[type="text"]
+    {
+        font-size: 16px;
+    }
+
+    .segments button, .equal .secondary
+    {
+        padding: 0 5px;
+        font-size: 12.5px;
+        gap: 4px;
+    }
+
+    .panel .lucide
+    {
+        width: 16px;
+        height: 16px;
+    }
+
+    .wrap > *
+    {
+        min-width: 87px;
+    }
+}
+
+.panel[aria-busy="true"]
+{
+    opacity: 0.68;
+    cursor: progress;
+}

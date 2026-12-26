@@ -1,4 +1,4 @@
-.PHONY: all setup build clean arch test coverage stress bench dev serve
+.PHONY: all setup assets build clean arch test coverage stress bench dev serve audit
 
 all: build
 
@@ -6,30 +6,42 @@ setup:
 	test -f .env || cp .env.example .env
 	test -d node_modules || npm install --no-fund
 
-build: setup
+assets: setup
 	node tools/engine.mjs
+	node tools/bundle.mjs
+
+build: setup
 	npm run build
 
 dev: setup
-	node tools/engine.mjs
 	npm run dev
 
 clean:
 	cargo clean
-	rm -rf .next out dist public/runtime coverage tsconfig.tsbuildinfo next-env.d.ts
+	rm -rf .next .vitest out dist public/runtime coverage tsconfig.tsbuildinfo next-env.d.ts
 
-arch: setup
+arch: assets
 	cargo clippy --all-targets -- -D warnings
 	npm run check
 
-test: arch
+test: build arch
 	cargo test
 	npm test
+	npm run e2e
 
-coverage:
+coverage: assets
 	cargo llvm-cov --fail-under-lines 100 --fail-under-regions 100 --fail-under-functions 100
 	npm run coverage
 
-stress bench serve:
-	@echo "$@ requires the image pipeline" >&2
-	@exit 1
+serve:
+	node tools/serve.mjs
+
+stress: assets
+	node tests/fault/stress.mjs
+
+bench: assets
+	node tests/bench/engine.mjs
+
+audit: setup
+	npm audit
+	cargo audit

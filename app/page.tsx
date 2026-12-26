@@ -1,4 +1,7 @@
+import Workspace from "../studio/workspace";
+import { site } from "../dist/site";
+
 export default function Page()
 {
-    return <main>Cutout</main>;
+    return <Workspace {...site}/>;
 }

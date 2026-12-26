@@ -7,11 +7,13 @@
         "node": ">=24"
     },
     "scripts": {
-        "build": "next build --webpack",
-        "dev": "next dev --webpack",
-        "check": "tsc --noEmit && depcruise --config .dependency-cruiser.cjs app core browser",
+        "build": "node tools/engine.mjs && node tools/bundle.mjs && node tools/portable.mjs && next build --webpack",
+        "dev": "node tools/engine.mjs && node tools/bundle.mjs --dev && next dev --webpack",
+        "check": "tsc --noEmit && depcruise --config .dependency-cruiser.cjs app core browser entry studio",
         "test": "vitest run",
-        "coverage": "vitest run --coverage"
+        "coverage": "vitest run --coverage && node tools/coverage.mjs",
+        "start": "node tools/serve.mjs",
+        "e2e": "node tests/e2e/editor.mjs"
     },
     "dependencies": {
         "@fontsource-variable/inter": "6.0.0",
@@ -32,6 +34,8 @@
         "@types/react-dom": "19.3.0",
         "@vitest/browser-playwright": "5.1.2",
         "@vitest/coverage-istanbul": "5.1.2",
+        "@vitest/istanbul-lib-coverage": "2.2.0",
+        "@vitest/istanbul-lib-instrument": "2.2.0",
         "dependency-cruiser": "18.9.1",
         "esbuild": "0.28.2",
         "playwright": "1.66.1",

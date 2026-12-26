@@ -1,0 +1,240 @@
+.status
+{
+    width: min(100%, 390px);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.status-row, .status-stages, .toolbar
+{
+    justify-content: space-between;
+}
+
+.status-row
+{
+    font-size: 20px;
+    font-weight: 570;
+    letter-spacing: -0.045em;
+    gap: 10px;
+}
+
+.status-row strong
+{
+    font-size: 29px;
+    font-weight: 620;
+}
+
+progress
+{
+    display: block;
+    width: 100%;
+    height: 6px;
+    margin-block: 16px 12px;
+    border: 0;
+    appearance: none;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+    accent-color: var(--ink);
+}
+
+progress::-webkit-progress-bar
+{
+    background: var(--line);
+}
+
+progress::-webkit-progress-value
+{
+    background: var(--ink);
+    transition: width 150ms;
+}
+
+progress::-moz-progress-bar
+{
+    background: var(--ink);
+}
+
+.readout, .status-stages
+{
+    color: var(--muted);
+    font-size: 13px;
+    text-align: left;
+}
+
+.status-stages
+{
+    margin: 30px 0;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.status-stages span
+{
+    gap: 6px;
+}
+
+.status .lucide
+{
+    width: 16px;
+    height: 16px;
+}
+
+.spin
+{
+    animation: rotate 1.1s linear infinite;
+    color: var(--ink);
+}
+
+@keyframes rotate
+{
+    to
+    {
+        transform: rotate(360deg);
+    }
+}
+
+.compact .status-row, .compact .status-row strong
+{
+    font-size: 14px;
+}
+
+.result
+{
+    border: 1px solid var(--line);
+    overflow: hidden;
+}
+
+.canvas
+{
+    position: relative;
+    height: calc(var(--frame-height) - 84px);
+    display: grid;
+    place-items: center;
+    background: repeating-conic-gradient(var(--tile) 0 25%, var(--canvas) 0 50%) 0 0 / 24px 24px;
+}
+
+.canvas img
+{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.canvas img[draggable="true"]
+{
+    cursor: grab;
+}
+
+.canvas img:active
+{
+    cursor: grabbing;
+}
+
+.compare
+{
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-size: 13px;
+    min-height: 38px;
+    padding: 0 14px;
+}
+
+.toolbar
+{
+    padding: 18px 21px;
+    gap: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.details strong
+{
+    font-size: 14px;
+    font-weight: 590;
+}
+
+.details span
+{
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.exports
+{
+    gap: 10px;
+}
+
+@media (max-width: 680px)
+{
+    .toolbar
+    {
+        flex-direction: column;
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .details span
+    {
+        display: none;
+    }
+
+    .exports
+    {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .exports > *
+    {
+        flex: 1;
+        font-size: 14px;
+        padding: 0 7px;
+        gap: 6px;
+    }
+
+    .exports .lucide
+    {
+        width: 17px;
+    }
+
+    .compare
+    {
+        top: 10px;
+        right: 10px;
+    }
+
+    .status-row
+    {
+        font-size: 17px;
+    }
+
+    .status-stages
+    {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        justify-items: start;
+        row-gap: 15px;
+    }
+}
+
+.clear
+{
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 38px;
+    height: 38px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+}
+
+@media (max-width: 680px)
+{
+    .clear
+    {
+        top: 10px;
+        left: 10px;
+    }
+}
