@@ -7,10 +7,11 @@ setup:
 	test -d node_modules || npm install --no-fund
 
 build: setup
-	cargo build --release --target wasm32-unknown-unknown
+	node tools/engine.mjs
 	npm run build
 
 dev: setup
+	node tools/engine.mjs
 	npm run dev
 
 clean:
