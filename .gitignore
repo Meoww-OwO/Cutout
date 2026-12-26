@@ -1,0 +1,14 @@
+/node_modules/
+/target/
+/coverage/
+/.next/
+/out/
+/dist/
+/public/runtime/
+/next-env.d.ts
+*.tsbuildinfo
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+Cargo.lock
+.env

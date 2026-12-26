@@ -1,0 +1,21 @@
+[package]
+name = "cutout"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+
+[lib]
+path = "engine/src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+overflow-checks = true
+panic = "abort"
+strip = "symbols"
