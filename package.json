@@ -9,12 +9,13 @@
     "scripts": {
         "build": "next build --webpack",
         "dev": "next dev --webpack",
-        "check": "tsc --noEmit && depcruise --config .dependency-cruiser.cjs app",
+        "check": "tsc --noEmit && depcruise --config .dependency-cruiser.cjs app core browser",
         "test": "vitest run",
         "coverage": "vitest run --coverage"
     },
     "dependencies": {
         "@fontsource-variable/inter": "6.0.0",
+        "idb-keyval": "6.3.0",
         "jsqr": "1.4.0",
         "lucide-react": "1.96.0",
         "next": "16.5.3",
@@ -25,6 +26,7 @@
     },
     "devDependencies": {
         "@types/node": "26.6.12",
+        "@types/pngjs": "6.0.5",
         "@types/qrcode": "1.5.6",
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
