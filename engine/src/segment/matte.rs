@@ -62,3 +62,24 @@ pub fn opacity(base: Vec<f32>, flipped: &[f32], threshold: u8, softness: u8) -> 
 {
     quantize(combine(base, flipped)?, threshold, softness)
 }
+
+fn probability(value: f32, sigmoid: bool) -> f32
+{
+    if sigmoid
+    {
+        return 1.0 / (1.0 + (-value).exp());
+    }
+    value.clamp(0.0, 1.0)
+}
+
+fn project(values: Vec<f32>, threshold: u8, softness: u8, sigmoid: bool) -> Result<Vec<u8>, String>
+{
+    range(&values)?;
+    Ok(values.into_iter().map(|value| alpha(probability(value, sigmoid), threshold as f32 / PERCENT, softness.max(1) as f32 / PERCENT)).collect())
+}
+
+#[wasm_bindgen]
+pub fn absolute(base: Vec<f32>, flipped: &[f32], threshold: u8, softness: u8, sigmoid: bool) -> Result<Vec<u8>, String>
+{
+    project(combine(base, flipped)?, threshold, softness, sigmoid)
+}

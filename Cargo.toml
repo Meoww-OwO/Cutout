@@ -12,6 +12,7 @@ doctest = false
 
 [dependencies]
 rten = { version = "=0.28.0", default-features = false, features = ["onnx_format"] }
+rten-tensor = "=0.28.0"
 wasm-bindgen = "=0.2.131"
 
 [profile.release]

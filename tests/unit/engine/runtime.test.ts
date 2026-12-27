@@ -45,3 +45,24 @@ function actualNetwork()
 }
 
 test("runs the bundled network on a foreground square", actualNetwork, 60000);
+
+function tensorInputs()
+{
+    initSync({ module: readFileSync(runtime) });
+    const graph = Segmenter.open(readFileSync("tests/support/onnx/args.onnx"), 1, 2, 2, true);
+    try
+    {
+        graph.select(1, 0, true);
+        graph.colors(true, [0, 0, 0], [0.5, 0.5, 0.5]);
+        graph.floats("gain", [1], [2]);
+        graph.integers("index", [], [3]);
+        expect(graph.predict(new Uint8Array(16).fill(255), 3, false)).toEqual(Float32Array.of(7, 7, 7, 7));
+        expect([graph.mask_width, graph.mask_height]).toEqual([2, 2]);
+    }
+    finally
+    {
+        graph.free();
+    }
+}
+
+test("binds scalar and vector arguments to a multi-output NHWC graph in WASM", tensorInputs);
