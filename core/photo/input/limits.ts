@@ -1,11 +1,10 @@
-export const MAX_PHOTO_BYTES = 32 * 1024 * 1024;
-export const MAX_PIXELS = 4096 * 4096;
-export const MAX_EDGE = 8192;
 export const FORMATS = ["image/jpeg", "image/png", "image/webp"];
 export const ACCEPT = FORMATS.join(",");
 export const PNG = "image/png";
+export type Frame = { width: number, height: number };
 const extension = /\.[^.]*$/;
 const illegal = /[<>:"/\\|?*\x00-\x1f]/g;
+const suffix = /[. ]+$/;
 
 export function checkPhoto(file: File)
 {
@@ -17,29 +16,28 @@ export function checkPhoto(file: File)
     {
         throw new Error("empty");
     }
-    if (file.size > MAX_PHOTO_BYTES)
-    {
-        throw new Error("size");
-    }
 }
 
-export function checkDimensions({ width, height }: { width: number, height: number })
+export function checkDimensions({ width, height }: Frame)
 {
     if (Math.min(width, height) < 1)
     {
         throw new Error("decode");
     }
-    if (Math.max(width, height) > MAX_EDGE)
-    {
-        throw new Error("dimensions");
-    }
-    if (width * height > MAX_PIXELS)
-    {
-        throw new Error("dimensions");
-    }
 }
 
-export function outputName(name: string)
+export function resize(source: Frame, target: Frame)
 {
-    return (name.replace(extension, "").replace(illegal, "_").trim() || "image") + "-cutout.png";
+    if (!target.width && !target.height)
+    {
+        return { width: source.width, height: source.height };
+    }
+    return { width: target.width ? target.width : Math.max(1, Math.round(target.height * source.width / source.height)), height: target.height ? target.height : Math.max(1, Math.round(target.width * source.height / source.width)) };
+}
+
+export function outputName(name: string, template: string, format: string)
+{
+    const source = name.replace(extension, "").trim() || "image";
+    const base = (template.trim() || "{name}-cutout").replaceAll("{name}", () => source).replace(illegal, "_").replace(suffix, "").trim();
+    return (base || "image") + "." + (format === "jpeg" ? "jpg" : format);
 }

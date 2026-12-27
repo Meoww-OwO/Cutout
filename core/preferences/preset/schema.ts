@@ -1,28 +1,30 @@
 import { z } from "zod";
+import { argumentSchema } from "./arguments.ts";
+import { original, outputSchema } from "./output.ts";
 
 export const MAX_NAME = 48;
 export const MAX_PRESET_BYTES = 8192;
-export const MAX_MODEL_BYTES = 128 * 1024 * 1024;
+export const LANGUAGES = ["auto", "en", "vi", "ja", "es"] as const;
 export const THEMES = ["system", "light", "dark"] as const;
-export const SCALES = ["imagenet", "unit", "signed"] as const;
+export const SCALES = ["imagenet", "unit", "signed", "custom"] as const;
 export const QUALITIES = ["standard", "fine"] as const;
-const MAX_FILE_NAME = 160;
 const REVISION = 1;
 const name = z.string().trim().min(1).max(MAX_NAME).regex(/^[^\x00-\x1f\x7f]+$/);
 const percentage = z.number().int().min(0).max(100);
-const reference = z.strictObject({ name: z.string().min(1).max(MAX_FILE_NAME), hash: z.string().regex(/^[a-f0-9]{64}$/) });
-const adjustments = z.strictObject({ model: reference.nullable(), quality: z.enum(QUALITIES), normalization: z.enum(SCALES), threshold: percentage, softness: percentage, invert: z.boolean() });
+const reference = z.strictObject({ name: z.string().min(1), hash: z.string().regex(/^[a-f0-9]{64}$/) });
+const adjustments = z.strictObject({ model: reference.nullable(), quality: z.enum(QUALITIES), normalization: z.enum(SCALES), threshold: percentage, softness: percentage, invert: z.boolean(), args: argumentSchema.default({}), output: outputSchema.default(original) });
 const preset = z.strictObject({ version: z.literal(REVISION), name, settings: adjustments });
-export const profileSchema = z.strictObject({ version: z.literal(REVISION), theme: z.enum(THEMES), current: adjustments, presets: z.array(preset), installed: reference.nullable() });
+export const profileSchema = z.strictObject({ version: z.literal(REVISION), theme: z.enum(THEMES), language: z.enum(LANGUAGES).default("auto"), current: adjustments, presets: z.array(preset), installed: reference.nullable() });
 
 export type Settings = z.infer<typeof adjustments>;
 export type ModelRef = z.infer<typeof reference>;
 export type Preset = z.infer<typeof preset>;
 export type Profile = z.infer<typeof profileSchema>;
+export type Language = Profile["language"];
 export type Theme = Profile["theme"];
 
-export const defaults: Settings = { model: null, quality: "standard", normalization: "imagenet", threshold: 50, softness: 85, invert: false };
-export const initial: Profile = { version: REVISION, theme: "system", current: defaults, presets: [], installed: null };
+export const defaults: Settings = { model: null, quality: "standard", normalization: "imagenet", threshold: 50, softness: 85, invert: false, args: {}, output: original };
+export const initial: Profile = { version: REVISION, theme: "system", language: "auto", current: defaults, presets: [], installed: null };
 
 export function createPreset(title: string, settings: Settings)
 {
@@ -61,10 +63,6 @@ export function modelName(file: File, hash: string)
     if (file.size === 0)
     {
         throw new Error("empty");
-    }
-    if (file.size > MAX_MODEL_BYTES)
-    {
-        throw new Error("oversize");
     }
     return reference.parse({ name: file.name, hash });
 }

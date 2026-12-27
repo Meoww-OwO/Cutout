@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createPreset, decodePreset, defaults, MAX_MODEL_BYTES, MAX_NAME, MAX_PRESET_BYTES, modelName, needsModel, saveAs } from "../../../core/preferences/preset/schema";
+import { createPreset, decodePreset, defaults, MAX_NAME, MAX_PRESET_BYTES, modelName, needsModel, saveAs } from "../../../core/preferences/preset/schema";
 import { fromJson, jsonLink, qrImage, scan } from "../../../browser/preferences/sharing/codec";
 import { PNG } from "pngjs";
 
@@ -18,10 +18,9 @@ test("rejects malformed JSON", () => expect(() => decodePreset("{")).toThrow());
 test.each(invalid)("rejects invalid preset %j", value => expect(() => decodePreset(JSON.stringify(value))).toThrow());
 test("keeps unrelated presets", () => expect(saveAs([first, alternate], variant)).toEqual([variant, alternate]));
 test("requires the right model", () => expect([needsModel(defaults, null), needsModel(withModel, null), needsModel(withModel, model), needsModel(withModel, { ...model, hash: "b".repeat(64) })]).toEqual([false, true, false, true]));
-test("accepts maximum model size", () => expect(modelName({ name: "ok.ONNX", size: MAX_MODEL_BYTES } as File, hash).hash).toBe(hash));
+test("does not cap model size", () => expect(modelName({ name: "ok.ONNX", size: Number.MAX_SAFE_INTEGER } as File, hash).hash).toBe(hash));
 test("rejects incorrect extensions", () => expect(() => modelName(new File([], "abc"), hash)).toThrow("onnx"));
 test("rejects empty models", () => expect(() => modelName(new File([], "empty.onnx"), hash)).toThrow("empty"));
-test("bounds model allocation", () => expect(() => modelName({ name: "huge.onnx", size: MAX_MODEL_BYTES + 1 } as File, hash)).toThrow("oversize"));
 test("round trips a JSON download", async () => expect(await fromJson(new File([await (await fetch(jsonLink(first))).blob()], "a.json"))).toEqual(first));
 
 function pixels(png: PNG)

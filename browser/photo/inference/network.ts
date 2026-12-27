@@ -1,6 +1,7 @@
-import { initSync, Segmenter, opacity } from "../../../dist/native/cutout.js";
+import { initSync, Segmenter, opacity, absolute } from "../../../dist/native/cutout.js";
 import { runtime, weights } from "../../../dist/assets";
-import { SCALES, MAX_MODEL_BYTES, modelName, type Settings } from "../../../core/preferences/preset/schema";
+import { SCALES, defaults, modelName, type Settings } from "../../../core/preferences/preset/schema";
+import { automatic, type ModelArgs } from "../../../core/preferences/preset/arguments";
 import { checkPhoto } from "../../../core/photo/input/limits";
 import { digest } from "../../shared/integrity/sha";
 import { readAsset, stream } from "../loading/stream";
@@ -8,8 +9,24 @@ import { milestone, type Job, type Outcome, type Report } from "../task/protocol
 import { compose, pixels } from "./paint";
 
 const rgbaChannels = 4;
+type Network = { engine: Segmenter, settings: Settings, report: Report, args: Required<ModelArgs> };
 
-type Network = { engine: Segmenter, settings: Settings, report: Report };
+function bind({ engine, args }: Network)
+{
+    engine.select(args.outputIndex, args.channel, args.outputLayout === "nhwc");
+    engine.colors(args.bgr, args.mean, args.std);
+    for (const input of args.inputs)
+    {
+        if (input.type === "i32")
+        {
+            engine.integers(input.name, input.shape, input.values);
+        }
+        else
+        {
+            engine.floats(input.name, input.shape, input.values);
+        }
+    }
+}
 
 function predict({ engine, settings, report }: Network, rgba: Uint8Array, reflected: boolean)
 {
@@ -19,14 +36,22 @@ function predict({ engine, settings, report }: Network, rgba: Uint8Array, reflec
 
 function mask(network: Network, rgba: Uint8Array)
 {
-    return opacity(predict(network, rgba, false), network.settings.quality === "fine" ? predict(network, rgba, true) : [], network.settings.threshold, network.settings.softness);
+    const first = predict(network, rgba, false);
+    const second = network.settings.quality === "fine" ? predict(network, rgba, true) : [];
+    const { threshold, softness } = network.settings;
+    if (network.args.activation === "minmax")
+    {
+        return opacity(first, second, threshold, softness);
+    }
+    return absolute(first, second, threshold, softness, network.args.activation === "sigmoid");
 }
 
-async function cut(source: ImageBitmap, network: Network)
+async function cut(source: ImageBitmap, network: Network, name: string)
 {
     try
     {
-        return await compose(source, network.engine, mask(network, pixels(source, network.engine)), network.settings.invert, network.report);
+        const values = mask(network, pixels(source, network.engine));
+        return await compose(source, { width: network.engine.mask_width, height: network.engine.mask_height }, values, network.settings, name, network.report);
     }
     finally
     {
@@ -34,18 +59,31 @@ async function cut(source: ImageBitmap, network: Network)
     }
 }
 
-async function analyze(engine: Segmenter, job: Job, hash: string, report: Report): Promise<Outcome>
+async function decode(file: File)
 {
     try
     {
+        return await createImageBitmap(file);
+    }
+    catch
+    {
+        throw new Error("decode");
+    }
+}
+
+async function analyze(network: Network, job: Job, hash: string): Promise<Outcome>
+{
+    const { engine } = network;
+    try
+    {
+        bind(network);
         if (job.kind === "inspect")
         {
-            report(milestone("predict"));
-            engine.predict(new Uint8Array(engine.width * engine.height * rgbaChannels), 0, false);
+            predict(network, new Uint8Array(engine.width * engine.height * rgbaChannels), false);
             return { kind: "model", model: modelName(job.weights, hash), width: engine.width, height: engine.height };
         }
         checkPhoto(job.file);
-        return await cut(await createImageBitmap(job.file), { engine, report, settings: job.settings });
+        return await cut(await decode(job.file), network, job.file.name);
     }
     finally
     {
@@ -55,12 +93,15 @@ async function analyze(engine: Segmenter, job: Job, hash: string, report: Report
 
 async function load(job: Job, report: Report, bytes: Uint8Array<ArrayBuffer>, hash: string)
 {
-    if (job.kind === "photo" && job.settings.model && job.settings.model.hash !== hash)
+    const settings = job.settings ?? defaults;
+    const args = { ...automatic, ...settings.args };
+    if (job.kind === "photo" && settings.model && settings.model.hash !== hash)
     {
         throw new Error("model");
     }
     report(milestone("load"));
-    return analyze(new Segmenter(bytes), job, hash, report);
+    const engine = Segmenter.open(bytes, args.imageIndex, args.inputWidth, args.inputHeight, args.inputLayout === "nhwc");
+    return analyze({ engine, settings, report, args }, job, hash);
 }
 
 async function custom(job: Job, report: Report, bytes: Uint8Array<ArrayBuffer>)
@@ -79,9 +120,9 @@ export async function execute(job: Job, report: Report)
     {
         throw new Error("model");
     }
-    if (job.weights.size === 0 || job.weights.size > MAX_MODEL_BYTES)
+    if (job.weights.size === 0)
     {
-        throw new Error("oversize");
+        throw new Error("empty");
     }
     return custom(job, report, await stream(job.weights.stream(), job.weights.size, "weights", report));
 }

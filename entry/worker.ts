@@ -17,6 +17,10 @@ function fail(reason: unknown)
     {
         console.error(reason);
     }
+    if (reason instanceof RangeError || reason instanceof WebAssembly.RuntimeError || reason instanceof DOMException)
+    {
+        return send({ kind: "failure", error: "memory" });
+    }
     send({ kind: "failure", error: reason instanceof Error ? reason.message : String(reason) });
 }
 

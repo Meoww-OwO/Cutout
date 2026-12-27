@@ -36,3 +36,19 @@ async function reportAndFinish(progress: Report)
 }
 
 test("relays progress, results and typed errors", relay);
+
+async function resources()
+{
+    vi.stubGlobal("self", { postMessage: vi.fn() });
+    vi.resetModules();
+    await import("../../../entry/worker");
+    for (const reason of [new RangeError(), new WebAssembly.RuntimeError(), new DOMException()])
+    {
+        fake.mockRejectedValueOnce(reason);
+        await self.onmessage!.call(self, new MessageEvent("message"));
+        expect(self.postMessage).toHaveBeenLastCalledWith({ kind: "failure", error: "memory" });
+    }
+    vi.unstubAllGlobals();
+}
+
+test("reports allocation failures without leaking runtime messages", resources);

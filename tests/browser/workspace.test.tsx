@@ -96,7 +96,8 @@ async function workspace()
     await click(".toggle input");
     await click(confirm);
     expect(element(".waiting")).toBeTruthy();
-    await deliver(picture());
+    await deliver({ ...picture(), blob: new Blob([new Uint8Array(1024 * 1024)]) });
+    expect(element(".details").textContent).toContain("1.00 MB");
     await click(".clear");
     expect(element(".drop")).toBeTruthy();
 }
@@ -247,14 +248,16 @@ async function camera()
     expect(element(".camera")).toBeNull();
 }
 
-function expires()
+function unlimited()
 {
     vi.useFakeTimers();
     const fail = vi.fn();
-    new Session("/worker", { kind: "photo", file: photo, settings: empty.profile.current, weights: null }, { report: vi.fn(), done: vi.fn(), fail });
+    const job = new Session("/worker", { kind: "photo", file: photo, settings: empty.profile.current, weights: null }, { report: vi.fn(), done: vi.fn(), fail });
     vi.runAllTimers();
     vi.useRealTimers();
-    expect(fail).toHaveBeenCalledWith("timeout");
+    expect(fail).not.toHaveBeenCalled();
+    job.cancel();
+    expect(TestWorker.current.terminated).toBe(true);
 }
 
 async function durable()
@@ -277,4 +280,4 @@ test("lets users recover after I/O and worker errors", faults);
 test("validates custom weights and edits the configuration", settings);
 test("saves, exports and imports presets", library);
 test("recovers from camera denial or a stopped stream", camera);
-test("terminates workers at the deadline", expires);
+test("keeps large jobs alive until explicitly cancelled", unlimited);

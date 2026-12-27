@@ -66,7 +66,7 @@ export class Panel extends Component<Props, State>
     {
         try
         {
-            this.job = new Session(this.props.worker, { kind: "inspect", weights: file }, { done: output => this.accept(file, output), report: progress => this.setState({ progress }), fail: code => this.fail(code) });
+            this.job = new Session(this.props.worker, { kind: "inspect", weights: file, settings: this.state.profile.current }, { done: output => this.accept(file, output), report: progress => this.setState({ progress }), fail: code => this.fail(code) });
         }
         catch
         {

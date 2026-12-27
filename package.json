@@ -17,6 +17,7 @@
     },
     "dependencies": {
         "@fontsource-variable/inter": "6.0.0",
+        "crc-32": "1.2.2",
         "idb-keyval": "6.3.0",
         "jsqr": "1.4.0",
         "lucide-react": "1.96.0",

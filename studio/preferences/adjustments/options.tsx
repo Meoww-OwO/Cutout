@@ -47,7 +47,7 @@ export class Options extends Component<Props>
 
     private inputs({ settings, update }: Props)
     {
-        return <label className="field">{vi.normalization}<select value={settings.normalization} onChange={event => update({ normalization: event.target.value as Settings["normalization"] })}>{SCALES.map(option => <option value={option} key={option}>{scales[option]}</option>)}</select></label>;
+        return <label className="field">{vi.normalization}<select value={settings.normalization} onChange={event => update({ normalization: event.target.value as Settings["normalization"] })}>{SCALES.map(option => <option value={option} key={option}>{option === "custom" ? vi.custom : scales[option]}</option>)}</select></label>;
     }
 
     private models()

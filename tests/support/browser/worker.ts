@@ -7,7 +7,7 @@ export const inspected: Inspection = { kind: "model", model: { name: "paper.onnx
 
 export function picture(): Output
 {
-    return { kind: "png", blob: new Blob(["x"], { type: "image/png" }), width: 10, height: 20 };
+    return { kind: "image", name: "still-cutout.png", blob: new Blob(["x"], { type: "image/png" }), width: 10, height: 20 };
 }
 
 export class TestWorker

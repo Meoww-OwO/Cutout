@@ -148,10 +148,10 @@ export default class Workspace extends Component<Props, State>
 
     private finish(source: File, output: Outcome)
     {
-        if (output.kind === "png")
+        if (output.kind === "image")
         {
             revoke(this.state.picture);
-            this.setState({ progress: undefined, picture: { source, original: URL.createObjectURL(source), url: URL.createObjectURL(output.blob), width: output.width, height: output.height } });
+            this.setState({ progress: undefined, picture: { source, name: output.name, type: output.blob.type, size: output.blob.size, original: URL.createObjectURL(source), url: URL.createObjectURL(output.blob), width: output.width, height: output.height } });
         }
         else
         {
