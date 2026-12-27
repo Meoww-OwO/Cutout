@@ -1,6 +1,6 @@
 # Cutout
 
-Cutout turns a JPG, PNG or WebP into a transparent PNG in the browser. The interface is in Vietnamese. A Rust WebAssembly module runs the selected ONNX graph in a dedicated worker. Photo pixels, custom weights and QR frames stay on the device.
+Cutout removes image backgrounds in the browser and exports PNG, JPEG or WebP. A Rust WebAssembly module runs the selected ONNX graph in a dedicated worker. Photo pixels, custom weights and QR frames stay on the device.
 
 ## Open the supplied build
 
@@ -12,28 +12,77 @@ The source tree in Git excludes generated files. Build them with the commands be
 
 ## Use the editor
 
-Select a file, drop it into the frame or paste an image. The first job displays progress for the engine, weights, inference and PNG encoding. The percentage follows bytes received during transfer and completed stages during inference.
+Drop a JPG, PNG or WebP into the frame, paste it or use the file picker. During the first run, the loader reports bytes received for the WASM engine and the weights. Inference and encoding advance the percentage at stage boundaries.
 
-Compare the original with the cutout. Download the PNG or drag it into a compatible desktop file manager. Drag-out support varies by browser and operating system. Pick a replacement to keep working, or close the preview to return to the drop area.
+Compare the original with the result. Save the image with the download button or drag the preview into a compatible desktop file manager. Choose another image to continue. The browser releases the old image after a successful replacement or when you close the preview.
 
-The editor accepts up to 32 MiB per photo, 16,777,216 pixels and 8,192 pixels per edge. PNG output retains the decoded source dimensions and multiplies the existing alpha channel by the new mask. U2NetP works best with a distinct foreground subject. Hair, glass and multiple subjects can need adjustments.
+Cutout sets no file-size, edge-length or pixel-count quota on photos. The output keeps the decoded source resolution unless you specify another size. Browser decoders, canvases, WebAssembly addressing, device memory and storage still have physical limits. If a device struggles to export, try entering a smaller width. The source must still fit in the decoder. A distinct foreground subject works best. Hair, glass and multiple subjects can need adjustments.
 
-## Settings
+## General settings
 
-- Select the system theme, light theme or dark theme.
-- Standard quality uses a single pass. Fine quality averages predictions for the original image and a horizontal reflection. Both use the original resolution for export.
-- Increase the threshold to remove more background. Lower softness to sharpen the transition. Invert keeps the opposite region.
-- Select a trusted local ONNX file to replace U2NetP. The editor checks its graph and runs a test input. The browser retains one installed custom model. Remove it in settings and apply to clear it.
-- Save named presets, update one by reusing its name or remove it from the list. Download JSON or a QR image. Import JSON, choose a QR image or grant camera access to scan a code. Apply the settings to process the current photo again.
-- Shared presets contain parameters and, for custom models, a filename and SHA-256 digest. Transfer the ONNX file separately. A recipient can select the matching file on their device.
+The first launch uses the browser's ordered language preferences. English, Vietnamese, Japanese and Spanish are available. An unsupported preference list falls back to English. Set Language to Automatic to follow future changes. Theme and language changes take effect immediately. The sun or moon in the header shows the active appearance and switches to the opposite theme. Choose System to resume following the operating system.
 
-Settings, presets and the installed model use the browser's IndexedDB for the current origin. The offline file and a hosted site can have separate storage. Private browsing or cleared site data can remove settings. Export presets you want to keep. The application does not save source images to IndexedDB.
+Standard runs one pass. Detailed averages the original prediction with the aligned prediction from a horizontal reflection. Increase the threshold to remove more background. Lower edge softness for a sharper transition. Invert mask keeps the opposite region. Apply runs the updated settings on the current source image.
 
-## Model contract
+## Export settings
 
-Use a single-file ONNX model with embedded weights and operators supported by RTen 0.28.0. The input must be one float32 RGB tensor in NCHW order, shaped [1, 3, H, W]. The first output must be a float32 foreground mask shaped [1, 1, H, W]. The engine uses 320 for symbolic spatial axes and accepts fixed axes from 1 through 1024. The model file limit is 128 MiB. Large graphs can exceed browser memory limits even if the file fits.
+| Option | Behavior |
+| --- | --- |
+| PNG | Lossless, transparent by default. Optional title, author and copyright are embedded as UTF-8 iTXt fields. |
+| JPEG | Opaque. Choose the background color and compression quality. |
+| WebP | Choose transparency or a solid color and set compression quality. Export requires a WebP encoder in the browser. |
+| File name | Use `{name}` for the source stem. Cutout sanitizes the result and adds the extension. |
+| Width and height | Leave both blank for original dimensions. One dimension preserves the aspect ratio. Setting both stretches the image to those dimensions. |
+| Background | The new mask multiplies the existing alpha. A solid fill is composited behind the subject. |
 
-Choose ImageNet normalization, RGB from 0 to 1 or RGB from -1 to 1. Mask scores are stretched across their observed range. The included [U2NetP](https://github.com/xuebinqin/U-2-Net) graph comes from [rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx). See [model attribution](public/weights/NOTICE.txt) and [license](public/weights/LICENSE.txt).
+The browser re-encodes pixels. Cutout does not copy camera EXIF or GPS information. The preview shows the final dimensions and encoded file size. Drag and download use the same file name and MIME type.
+
+## Custom models and arguments
+
+Choose a trusted single-file ONNX model with embedded weights. Cutout has no application-level model size ceiling. The Rust engine uses RTen 0.28.0 with ONNX, contrib and all optional operator groups enabled. A model still needs compatible operators, data types and enough memory to load and run.
+
+Open General, then Advanced model settings. Set the layout, image index and extra inputs **before** choosing a model that requires them. The editor runs a sample tensor during installation. A successful check shows the input dimensions. The browser stores one custom model. To remove it, use the trash icon and Apply.
+
+The image input is a float32 RGB tensor with batch size one. The output is a float32 mask or a selected channel of a score map. Cutout supports rank-four NCHW and NHWC outputs, plus single masks shaped `[1,H,W]` or `[H,W]`. The output spatial dimensions may differ from the input. The following keys are accepted by the JSON editor. All keys are optional.
+
+| Key | Meaning |
+| --- | --- |
+| `imageIndex`, `outputIndex`, `channel` | Zero-based image tensor, output tensor and mask channel. Each defaults to zero. |
+| `inputWidth`, `inputHeight` | Positive values for symbolic spatial dimensions. Defaults are 320. Fixed dimensions come from the graph. |
+| `inputLayout`, `outputLayout` | `nchw` by default or `nhwc` for interleaved channels. |
+| `bgr` | Set to true to swap red and blue before normalization. |
+| `mean`, `std` | Three values each. Select Custom mean / std to compute `(channel / 255 - mean) / std`. Defaults are zero means and unit deviations. Deviations must be positive. |
+| `activation` | `minmax` stretches scores over the observed range. `probability` clamps to zero through one. `sigmoid` converts logits before thresholding. |
+| `inputs` | An array of extra named model inputs. Give each a unique name, type `f32` or `i32`, shape and flat values in row-major order. A scalar uses `[]` and one value. |
+
+The numeric fields and JSON editor share the same settings. The editor validates argument names, values and tensor sizes. Arguments are data. They do not run scripts or commands.
+
+Try the following configuration with `tests/support/onnx/args.onnx` and RGB [0, 1] normalization. This tiny fixture scales a selected channel for testing. Use the included U2NetP for normal background removal.
+
+```json
+{
+    "imageIndex": 1,
+    "inputLayout": "nhwc",
+    "outputIndex": 1,
+    "outputLayout": "nhwc",
+    "channel": 2,
+    "activation": "probability",
+    "inputs": [
+        { "name": "gain", "type": "f32", "shape": [1], "values": [0.5] },
+        { "name": "index", "type": "i32", "shape": [], "values": [0] }
+    ]
+}
+```
+
+The included [U2NetP](https://github.com/xuebinqin/U-2-Net) graph comes from [rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx). See [model attribution](public/weights/NOTICE.txt) and [license](public/weights/LICENSE.txt).
+
+## Presets and storage
+
+Save, update or remove a named preset. Share it as JSON or a QR image. A QR symbol has finite capacity, so use JSON for long tensor arguments. Import JSON, select a QR image or grant camera access to scan a code. Apply the imported settings to process the current photo again. Older v1 profiles and presets retain their original-size PNG defaults.
+
+Shared presets include the model arguments, export fields, and the custom model's filename and SHA-256 digest when present. Check author, title, copyright and tensor values before sharing. Transfer the ONNX file separately. The recipient selects a matching local file. Theme and language stay personal.
+
+IndexedDB stores settings, presets and the installed model for the current origin. The app does not save photos to IndexedDB. A hosted page and an offline file may use separate storage. Export valuable presets before clearing browser storage or replacing a local HTML file.
 
 ## Build from source
 
@@ -60,6 +109,7 @@ cargo install cargo-audit --version 0.23.0 --locked
 make test
 make coverage
 make stress
+make large
 make bench
 make audit
 ```
@@ -75,6 +125,7 @@ Set CHROMIUM_PATH to an installed Chromium executable to use it instead of Playw
 | test | Build and run native, browser, fault and end-to-end tests |
 | coverage | Check Rust region coverage and browser condition coverage |
 | stress | Run 10,000 seeded parser, mask and orientation cases |
+| large | Exercise a large model and a full-resolution photo offline |
 | bench | Measure release WebAssembly performance |
 | audit | Check npm and Cargo dependencies |
 | clean | Remove build and coverage output |
