@@ -1,4 +1,4 @@
-import { decodePreset, MAX_PRESET_BYTES, type Preset } from "../../../core/preferences/preset/schema";
+import { decodePreset, type Preset } from "../../../core/preferences/preset/schema";
 
 const margin = 4;
 const scale = 7;
@@ -20,9 +20,5 @@ export async function scan(pixels: ImageData)
 
 export async function fromJson(file: File)
 {
-    if (file.size > MAX_PRESET_BYTES)
-    {
-        throw new RangeError("preset_size");
-    }
     return decodePreset(await file.text());
 }

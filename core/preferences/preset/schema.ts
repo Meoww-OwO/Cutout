@@ -3,7 +3,6 @@ import { argumentSchema } from "./arguments.ts";
 import { original, outputSchema } from "./output.ts";
 
 export const MAX_NAME = 48;
-export const MAX_PRESET_BYTES = 8192;
 export const LANGUAGES = ["auto", "en", "vi", "ja", "es"] as const;
 export const THEMES = ["system", "light", "dark"] as const;
 export const SCALES = ["imagenet", "unit", "signed", "custom"] as const;
@@ -33,10 +32,6 @@ export function createPreset(title: string, settings: Settings)
 
 export function decodePreset(text: string)
 {
-    if (text.length > MAX_PRESET_BYTES)
-    {
-        throw new RangeError("preset_size");
-    }
     return preset.parse(JSON.parse(text));
 }
 

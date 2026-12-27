@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createPreset, decodePreset, defaults, MAX_NAME, MAX_PRESET_BYTES, modelName, needsModel, saveAs } from "../../../core/preferences/preset/schema";
+import { createPreset, decodePreset, defaults, MAX_NAME, modelName, needsModel, saveAs } from "../../../core/preferences/preset/schema";
 import { fromJson, jsonLink, qrImage, scan } from "../../../browser/preferences/sharing/codec";
 import { PNG } from "pngjs";
 
@@ -9,11 +9,12 @@ const alternate = createPreset("Poster", defaults);
 const hash = "a".repeat(64);
 const model = modelName(new File(["weights"], "My.onnx"), hash);
 const withModel = { ...defaults, model };
-const tooLong = "x".repeat(MAX_PRESET_BYTES + 1);
+const extent = 4096;
+const large = createPreset("Vector", { ...defaults, args: { inputs: [{ name: "scales", type: "f32", shape: [extent], values: Array(extent).fill(0.5) }] } });
 const invalid = [null, {}, [], { ...first, url: "https://example.invalid" }, { ...first, version: 0 }, { ...first, name: " " }, { ...first, name: "x".repeat(MAX_NAME + 1) }, { ...first, name: "x\nLine" }, ...[{ quality: 0 }, { softness: -1 }, { threshold: 101 }, { threshold: 1.1 }, { model: { name: "bad", hash: "short" } }].map(change => ({ ...first, settings: { ...defaults, ...change } }))];
 
-test("bounds the serialized input before parsing", () => expect(() => decodePreset(tooLong)).toThrow("preset_size"));
-test("bounds JSON files before reading", async () => expect(fromJson(new File([tooLong], "a.json"))).rejects.toThrow("preset_size"));
+test("rejects invalid JSON files even with leading padding", async () => expect(fromJson(new File([" ".repeat(8192) + "{}"], "bad.json"))).rejects.toThrow());
+test("imports long custom tensor presets exported through JSON", async () => expect(await fromJson(new File([await (await fetch(jsonLink(large))).blob()], "large.json"))).toEqual(large));
 test("rejects malformed JSON", () => expect(() => decodePreset("{")).toThrow());
 test.each(invalid)("rejects invalid preset %j", value => expect(() => decodePreset(JSON.stringify(value))).toThrow());
 test("keeps unrelated presets", () => expect(saveAs([first, alternate], variant)).toEqual([variant, alternate]));
