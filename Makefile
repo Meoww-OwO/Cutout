@@ -1,4 +1,4 @@
-.PHONY: all setup assets build clean arch test coverage stress bench dev serve audit
+.PHONY: all setup assets build clean arch test coverage stress bench dev serve audit large
 
 all: build
 
@@ -38,6 +38,9 @@ serve:
 
 stress: assets
 	node tests/fault/stress.mjs
+
+large: build
+	node tests/e2e/large.mjs
 
 bench: assets
 	node tests/bench/engine.mjs
