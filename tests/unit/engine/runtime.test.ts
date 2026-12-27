@@ -66,3 +66,21 @@ function tensorInputs()
 }
 
 test("binds scalar and vector arguments to a multi-output NHWC graph in WASM", tensorInputs);
+
+function extendedOperators()
+{
+    initSync({ module: readFileSync(runtime) });
+    const graph = new Segmenter(readFileSync("tests/support/onnx/optional.onnx"));
+    try
+    {
+        const values = graph.predict(new Uint8Array(16), 0, false);
+        expect(values.length).toBe(4);
+        expect(values.every(score => score >= 0.2 && score <= 0.6)).toBe(true);
+    }
+    finally
+    {
+        graph.free();
+    }
+}
+
+test("loads graphs that require RTen optional operators", extendedOperators);
