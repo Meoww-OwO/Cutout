@@ -22,7 +22,7 @@ dialog::backdrop
     --inset: 25px;
     display: flex;
     flex-direction: column;
-    max-height: min(860px, 100dvh - 44px);
+    height: min(860px, 100dvh - 44px);
 }
 
 .panel-top, .tabs, .segments, .range span, .saved li, .select-preset, .notice
@@ -67,7 +67,22 @@ h2
 .tabs button[aria-pressed="true"]
 {
     color: var(--ink);
+}
+
+.tabs:not(:has(.selection)) button[aria-pressed="true"]
+{
     border-bottom-color: var(--ink);
+}
+
+.selection
+{
+    pointer-events: none;
+    background: var(--ink);
+}
+
+.tabs .selection
+{
+    background: linear-gradient(var(--ink), var(--ink)) bottom / 100% 2px no-repeat;
 }
 
 .panel .lucide
@@ -85,6 +100,7 @@ h2
 
 .scroll
 {
+    flex: 1;
     padding: 19px var(--inset);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -123,6 +139,8 @@ h3, .field, .save-wrap > label
 
 .segments
 {
+    isolation: isolate;
+    background: var(--paper);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     overflow: hidden;
@@ -138,10 +156,50 @@ h3, .field, .save-wrap > label
     border-radius: 0;
 }
 
-.segments button[aria-pressed="true"]
+.segments:not(:has(.selection)) button[aria-pressed="true"]
 {
     color: var(--paper);
     background: var(--ink);
+}
+
+.segments:has(.selection) button
+{
+    color: white;
+    mix-blend-mode: difference;
+}
+
+@media (forced-colors: active), (prefers-reduced-motion: reduce)
+{
+    .selection
+    {
+        display: none;
+    }
+
+    .segments:has(.selection) button
+    {
+        mix-blend-mode: normal;
+        color: var(--ink);
+    }
+
+    .segments:has(.selection) button[aria-pressed="true"]
+    {
+        color: var(--paper);
+        background: var(--ink);
+    }
+
+    .tabs button[aria-pressed="true"]
+    {
+        border-bottom-color: currentColor;
+    }
+}
+
+@media (forced-colors: active)
+{
+    .segments button[aria-pressed="true"]
+    {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
 }
 
 .segments button:focus-visible
@@ -335,7 +393,7 @@ input[type="checkbox"]
     .panel
     {
         --inset: 17px;
-        max-height: calc(100dvh - 24px);
+        height: min(812px, 100dvh - 24px);
     }
 
     select, input[type="text"], textarea

@@ -5,6 +5,7 @@ import type { Workspace } from "../../../browser/preferences/storage/vault";
 import { Session } from "../../../browser/photo/task/session";
 import type { Outcome, Progress } from "../../../browser/photo/task/protocol";
 import { LocaleContext, message, type Copy } from "../../shared/language/locale";
+import { Choices } from "../adjustments/choices";
 import { Options, type Personalize } from "../adjustments/options";
 import { Presets } from "../sharing/presets";
 import { Output } from "../adjustments/output";
@@ -30,7 +31,20 @@ export class Panel extends Component<Props, State>
 
     componentWillUnmount()
     {
+        this.dialog.current!.close();
         this.job?.cancel();
+    }
+
+    private async dismiss()
+    {
+        const dialog = this.dialog.current!;
+        if (dialog.inert)
+        {
+            return;
+        }
+        dialog.inert = true;
+        await Promise.allSettled(dialog.getAnimations().map(animation => animation.finished));
+        this.props.close();
     }
 
     private patch(change: Partial<Profile>)
@@ -125,7 +139,7 @@ export class Panel extends Component<Props, State>
 
     private tabs()
     {
-        return <nav className="tabs">{this.tab("config")}{this.tab("output")}{this.tab("presets")}</nav>;
+        return <Choices tabs value={this.state.tab}>{[this.tab("config"), this.tab("output"), this.tab("presets")]}</Choices>;
     }
 
     private content({ profile, title, progress, tab, invalid, raw }: State)
@@ -154,6 +168,10 @@ export class Panel extends Component<Props, State>
 
     render()
     {
-        return <dialog aria-labelledby="settings-title" ref={this.dialog} onCancel={this.props.close} onClick={event => event.target === this.dialog.current ? this.props.close() : undefined}><div className="panel" inert={this.props.saving} aria-busy={this.props.saving}><div className="panel-top"><h2 id="settings-title">{this.context.settings}</h2><button className="icon" aria-label={this.context.dismiss} onClick={this.props.close}><X/></button></div>{this.tabs()}<div className="scroll" key={this.state.tab}>{this.state.note && <p className="notice" role="status">{this.notice()}</p>}{this.content(this.state)}</div>{this.footer(this.state)}</div></dialog>;
+        return <dialog aria-labelledby="settings-title" ref={this.dialog} onCancel={event =>
+        {
+            event.preventDefault();
+            this.dismiss();
+        }} onClick={event => event.target === this.dialog.current ? this.dismiss() : undefined}><div className="panel" inert={this.props.saving} aria-busy={this.props.saving}><div className="panel-top"><h2 id="settings-title">{this.context.settings}</h2><button className="icon" aria-label={this.context.dismiss} onClick={() => this.dismiss()}><X/></button></div>{this.tabs()}<div className="scroll" key={this.state.tab}>{this.state.note && <p className="notice" role="status">{this.notice()}</p>}{this.content(this.state)}</div>{this.footer(this.state)}</div></dialog>;
     }
 }

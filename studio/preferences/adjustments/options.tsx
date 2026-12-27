@@ -5,6 +5,7 @@ import type { Progress } from "../../../browser/photo/task/protocol";
 import { LocaleContext, languages, type Copy } from "../../shared/language/locale";
 import { Status } from "../../shared/controls/status";
 import { Advanced, type Editor } from "./advanced";
+import { Choices } from "./choices";
 import { Slider } from "./fields";
 
 const themes = { system: Monitor, light: Sun, dark: Moon };
@@ -33,7 +34,7 @@ export class Options extends Component<Props>
 
     private general({ theme, language, personalize }: Props)
     {
-        return <div className="block"><h3>{this.context.theme}</h3><div className="segments">{THEMES.map(choice => this.theme(choice, themes[choice]))}</div><label className="row language"><Languages/>{this.context.language}<select name="language" value={language} onChange={event => personalize(theme, event.target.value as Language)}>{LANGUAGES.map(code => <option key={code} value={code}>{code === "auto" ? this.context.automatic : languages[code]}</option>)}</select></label></div>;
+        return <div className="block"><h3>{this.context.theme}</h3><Choices value={theme}>{THEMES.map(choice => this.theme(choice, themes[choice]))}</Choices><label className="row language"><Languages/>{this.context.language}<select name="language" value={language} onChange={event => personalize(theme, event.target.value as Language)}>{LANGUAGES.map(code => <option key={code} value={code}>{code === "auto" ? this.context.automatic : languages[code]}</option>)}</select></label></div>;
     }
 
     private selector({ installed, settings, update, remove }: Props)
@@ -53,7 +54,7 @@ export class Options extends Component<Props>
 
     private quality({ settings, update }: Props)
     {
-        return <div className="block"><h3>{this.context.quality}</h3><div className="segments">{QUALITIES.map(quality => <button key={quality} type="button" aria-pressed={settings.quality === quality} onClick={() => update({ quality })}>{this.context[quality]}</button>)}</div><small>{settings.quality === "fine" ? this.context.twoPass : this.context.singlePass}</small><Slider label={this.context.threshold} value={settings.threshold} change={threshold => update({ threshold })}/><Slider label={this.context.softness} value={settings.softness} change={softness => update({ softness })}/><label className="row toggle"><input name="invert" type="checkbox" checked={settings.invert} onChange={event => update({ invert: event.target.checked })}/>{this.context.invert}</label></div>;
+        return <div className="block"><h3>{this.context.quality}</h3><Choices value={settings.quality}>{QUALITIES.map(quality => <button key={quality} type="button" aria-pressed={settings.quality === quality} onClick={() => update({ quality })}>{this.context[quality]}</button>)}</Choices><small>{settings.quality === "fine" ? this.context.twoPass : this.context.singlePass}</small><Slider label={this.context.threshold} value={settings.threshold} change={threshold => update({ threshold })}/><Slider label={this.context.softness} value={settings.softness} change={softness => update({ softness })}/><label className="row toggle"><input name="invert" type="checkbox" checked={settings.invert} onChange={event => update({ invert: event.target.checked })}/>{this.context.invert}</label></div>;
     }
 
     render()

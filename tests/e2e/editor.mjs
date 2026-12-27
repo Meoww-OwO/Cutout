@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { PNG } from "pngjs";
 import { server } from "../../tools/serve.mjs";
 import { picture, mask } from "../support/runner/photo.mjs";
+import { motion, reveal } from "./motion.mjs";
 import { customExport, preferences } from "./preferences.mjs";
 
 const host = "127.0.0.1";
@@ -113,6 +114,7 @@ async function custom(page)
     await page.locator(tab).click();
     assert.equal(await page.locator(".select-preset span").textContent(), "Studio");
     await page.locator(".panel-top button").click();
+    await page.locator("dialog").waitFor({ state: "detached" });
     for (const offset of [0, 1, 2])
     {
         const width = 64 + ((seed + offset * 19) % 160);
@@ -143,6 +145,7 @@ async function scenario(url, viewport, offline)
     {
         await page.goto(url, { waitUntil: "networkidle" });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
+        await motion(page);
         await preferences(page, offline ? "vi" : "en");
         await preset(page);
         const chooser = page.waitForEvent("filechooser");
@@ -150,6 +153,7 @@ async function scenario(url, viewport, offline)
         await (await chooser).setFiles(sample);
         await page.locator("progress").waitFor();
         await examine(page, 400, 320, true);
+        await reveal(page);
         await custom(page);
         await customExport(page, sample, download, drag);
         await page.locator(upload).setInputFiles({ name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) });

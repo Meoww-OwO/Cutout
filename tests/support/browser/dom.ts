@@ -2,7 +2,7 @@ import { expect, vi } from "vitest";
 
 export const dialog = "dialog";
 export const gear = ".actions button:last-child";
-export const config = ".tabs button:first-child";
+export const config = ".tabs button:first-of-type";
 export const presets = ".tabs button:last-child";
 export const confirm = "footer .primary";
 export const model = 'input[accept=".onnx"]';

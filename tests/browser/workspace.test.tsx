@@ -60,7 +60,7 @@ async function workspace()
     await mount();
     expect(panelText().props.illustration).toContain("collage.webp");
     await click(".actions button");
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    await vi.waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     await click(".drop .pick");
     await upload(primary);
     document.dispatchEvent(new ClipboardEvent("paste"));
@@ -310,7 +310,7 @@ async function personal()
     await click(".panel-top button");
     expect(document.documentElement.dataset.theme).toBe("dark");
     await click(".actions button");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    await vi.waitFor(() => expect(document.documentElement.dataset.theme).toBe("light"));
     await click(gear);
     expect(element("[data-choice=light]").getAttribute("aria-pressed")).toBe("true");
     await click("[data-choice=system]");
@@ -398,3 +398,65 @@ async function exportsPanel()
 test("synchronizes the toolbar, system events and settings without applying", personal);
 test("keeps JSON, model controls and worker requests in sync", argumentsEditor);
 test("transfers export fields to the running job", exportsPanel);
+
+async function dismiss()
+{
+    await mount();
+    await click(gear);
+    const panel = element<HTMLDialogElement>(dialog);
+    const animation = panel.animate([{ opacity: 1 }, { opacity: 0 }], 150);
+    animation.pause();
+    const escape = new Event("cancel", { cancelable: true });
+    panel.dispatchEvent(escape);
+    panel.dispatchEvent(new Event("cancel", { cancelable: true }));
+    expect(escape.defaultPrevented).toBe(true);
+    expect(panel.inert).toBe(true);
+    expect(panel.open).toBe(true);
+    animation.cancel();
+    await vi.waitFor(() => expect(element(dialog)).toBeNull());
+    expect(panel.open).toBe(false);
+}
+
+test("dismisses once even if Escape repeats and the closing motion stops", dismiss);
+
+async function immediateTheme()
+{
+    await mount();
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    vi.spyOn(media, "matches", "get").mockReturnValue(true);
+    vi.spyOn(window, "matchMedia").mockReturnValue(media);
+    const transition = vi.spyOn(document, "startViewTransition");
+    await click(".actions button");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(transition).not.toHaveBeenCalled();
+    transition.mockRestore();
+    Object.defineProperty(document, "startViewTransition", { configurable: true, value: undefined });
+    try
+    {
+        await click(".actions button");
+        expect(document.documentElement.dataset.theme).toBe("light");
+    }
+    finally
+    {
+        Reflect.deleteProperty(document, "startViewTransition");
+    }
+}
+
+test("switches themes immediately with reduced motion or no view transitions", immediateTheme);
+
+async function interruptTheme()
+{
+    await mount();
+    const transition = vi.spyOn(document, "startViewTransition");
+    const toggle = element(".actions button");
+    toggle.click();
+    toggle.click();
+    const first = transition.mock.results[0].value;
+    const last = transition.mock.results[1].value;
+    await expect(first.ready).rejects.toMatchObject({ name: "AbortError" });
+    await last.finished;
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(toggle.dataset.theme).toBe("light");
+}
+
+test("keeps both theme changes when a newer reveal interrupts an earlier one", interruptTheme);

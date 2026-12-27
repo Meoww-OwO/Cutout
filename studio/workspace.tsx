@@ -15,6 +15,7 @@ import { Dropzone } from "./photo/upload/dropzone";
 import { Preview, type Picture } from "./photo/export/preview";
 import { Panel } from "./preferences/dialog/panel";
 
+const opposite = { light: "dark", dark: "light" } as const;
 type Props = { worker: string, illustration: string };
 type State = { language: Locale, theme: Appearance, workspace: Local, open: boolean, saving: boolean, notice: string, progress?: Progress, picture?: Picture };
 
@@ -214,6 +215,6 @@ export default class Workspace extends Component<Props, State>
     render()
     {
         const copy = translations[this.state.language];
-        return <LocaleContext.Provider value={copy}><div className="workspace"><Header busy={!!this.state.progress} theme={this.state.theme} next={theme => this.personalize(theme, this.state.workspace.profile.language)} open={() => this.setState({ open: true })}/><main><input ref={this.picker} hidden type="file" accept={ACCEPT} aria-label={copy.pick} onChange={event => this.upload(event.currentTarget)}/>{this.body(this.state)}{this.state.notice ? this.notice() : null}</main>{this.state.open ? this.settings() : null}</div></LocaleContext.Provider>;
+        return <LocaleContext.Provider value={copy}><div className="workspace"><Header busy={!!this.state.progress} theme={this.state.theme} next={() => this.personalize(opposite[this.state.theme], this.state.workspace.profile.language)} open={() => this.setState({ open: true })}/><main><input ref={this.picker} hidden type="file" accept={ACCEPT} aria-label={copy.pick} onChange={event => this.upload(event.currentTarget)}/>{this.body(this.state)}{this.state.notice ? this.notice() : null}</main>{this.state.open ? this.settings() : null}</div></LocaleContext.Provider>;
     }
 }

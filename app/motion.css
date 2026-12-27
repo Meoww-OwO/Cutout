@@ -152,8 +152,140 @@
     }
 }
 
+@keyframes theme
+{
+    from
+    {
+        clip-path: circle(0 at var(--origin));
+    }
+
+    to
+    {
+        clip-path: circle(145vmax at var(--origin));
+    }
+}
+
+@keyframes turn
+{
+    from
+    {
+        opacity: .25;
+        transform: rotate(-65deg) scale(.55);
+    }
+}
+
+@keyframes depart
+{
+    to
+    {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@keyframes dim
+{
+    to
+    {
+        opacity: 0;
+    }
+}
+
 @media (prefers-reduced-motion: no-preference)
 {
+    ::view-transition
+    {
+        pointer-events: none;
+    }
+
+    ::view-transition-old(root), ::view-transition-new(root)
+    {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-new(root)
+    {
+        animation: theme 430ms cubic-bezier(.28, .04, .14, 1) both;
+    }
+
+    :root:active-view-transition :is(.drop, .icon, .primary, .secondary, .text-btn)
+    {
+        transition-property: transform, opacity;
+    }
+
+    .actions [data-theme] svg
+    {
+        animation: turn 340ms var(--spring);
+    }
+
+    dialog[open]
+    {
+        animation: arrive 240ms var(--settle);
+    }
+
+    dialog[open]::backdrop
+    {
+        animation: fade 190ms ease-out;
+    }
+
+    dialog[open][inert]
+    {
+        animation: depart 145ms ease-in both;
+    }
+
+    dialog[open][inert]::backdrop
+    {
+        animation: dim 145ms ease-in both;
+    }
+
+    dialog[inert]:has(.camera, .compact), dialog[inert]:has(.camera, .compact)::backdrop
+    {
+        animation: none;
+    }
+
+    .scroll > .controls, .qr, .camera
+    {
+        animation: arrive 260ms var(--settle);
+    }
+
+    .notice, .saved li
+    {
+        animation: fade 200ms ease-out;
+    }
+
+    .tabs button
+    {
+        transition: color 165ms, opacity 165ms;
+    }
+
+    .advanced summary svg
+    {
+        transition: transform 230ms var(--settle);
+    }
+
+    @supports (interpolate-size: allow-keywords)
+    {
+        .advanced
+        {
+            interpolate-size: allow-keywords;
+        }
+
+        .advanced::details-content
+        {
+            height: 0;
+            opacity: 0;
+            overflow: clip;
+            transition: height 260ms var(--settle), opacity 210ms, content-visibility 260ms allow-discrete;
+        }
+
+        .advanced[open]::details-content
+        {
+            height: auto;
+            opacity: 1;
+        }
+    }
+
     .topbar, .boundary
     {
         animation: fade var(--enter) var(--settle) backwards;
@@ -257,6 +389,19 @@
         animation: fade 240ms ease-out;
     }
 
+    @starting-style
+    {
+        .canvas .original
+        {
+            clip-path: inset(0);
+        }
+
+        .canvas .seam
+        {
+            transform: translateX(-2px);
+        }
+    }
+
     .original
     {
         transition: clip-path 540ms var(--sweep);
@@ -272,7 +417,7 @@
         transition: transform var(--press) var(--settle), opacity 160ms, background-color 160ms;
     }
 
-    :is(button, a, .input-button):not(:disabled):active
+    :is(.icon, .secondary, .primary, .text-btn, .select-preset):not(:disabled):active
     {
         transform: scale(.965);
     }
@@ -290,6 +435,16 @@
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)
 {
+    .actions .lucide-settings
+    {
+        transition: transform 370ms var(--settle);
+    }
+
+    .actions button:enabled:hover .lucide-settings
+    {
+        transform: rotate(45deg);
+    }
+
     .drop:not(.over):hover .artwork
     {
         transform: translateY(-4px) rotate(1deg);

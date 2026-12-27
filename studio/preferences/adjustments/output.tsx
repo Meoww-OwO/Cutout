@@ -1,6 +1,7 @@
 import { Component } from "react";
 import { formats, type ExportOptions } from "../../../core/preferences/preset/output";
 import { LocaleContext, type Copy } from "../../shared/language/locale";
+import { Choices } from "./choices";
 import { Dimension, Slider } from "./fields";
 
 type Props = { value: ExportOptions, change: (output: ExportOptions) => void };
@@ -23,7 +24,7 @@ export class Output extends Component<Props>
 
     private file({ format, quality }: ExportOptions)
     {
-        return <div className="block"><h3>{this.context.fileType}</h3><div className="segments">{formats.map(type => <button key={type} data-format={type} aria-pressed={type === format} onClick={() => this.update({ format: type })}>{names[type]}</button>)}</div>{format !== "png" && <Slider label={this.context.quality} min={1} value={quality} change={quality => this.update({ quality })}/>}{this.text("filename")}<small>{this.context.nameTip}</small></div>;
+        return <div className="block"><h3>{this.context.fileType}</h3><Choices value={format}>{formats.map(type => <button key={type} data-format={type} aria-pressed={type === format} onClick={() => this.update({ format: type })}>{names[type]}</button>)}</Choices>{format !== "png" && <Slider label={this.context.quality} min={1} value={quality} change={quality => this.update({ quality })}/>}{this.text("filename")}<small>{this.context.nameTip}</small></div>;
     }
 
     private size({ width, height }: ExportOptions)

@@ -29,6 +29,7 @@ export async function preferences(page, language)
     await page.locator("[data-choice=light]").click();
     await palette(page, "light");
     await page.keyboard.press("Escape");
+    await page.locator("dialog").waitFor({ state: "detached" });
     await page.locator(".actions button").first().click();
     await page.locator(gear).click();
     assert.equal(await page.locator("[data-choice=dark]").getAttribute("aria-pressed"), "true");
@@ -42,6 +43,7 @@ export async function preferences(page, language)
         assert.ok(await page.locator(".tabs").evaluate(element => element.scrollWidth <= element.clientWidth));
     }
     await page.keyboard.press("Escape");
+    await page.locator("dialog").waitFor({ state: "detached" });
 }
 
 async function profile(page, download)

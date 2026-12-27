@@ -1,10 +1,25 @@
 import { useContext } from "react";
+import { flushSync } from "react-dom";
 import { Moon, Sun, Settings } from "lucide-react";
 import { LocaleContext, type Appearance } from "../language/locale";
 
 const symbols = { dark: Moon, light: Sun };
-const opposite = { light: "dark", dark: "light" } as const;
-type Props = { theme: Appearance, next: (theme: Appearance) => void, open: () => void, busy: boolean };
+type Props = { theme: Appearance, next: () => void, open: () => void, busy: boolean };
+
+function switchTheme(button: HTMLButtonElement, change: () => void)
+{
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    {
+        change();
+        return;
+    }
+    const bounds = button.getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + bounds.height / 2;
+    document.documentElement.style.setProperty("--origin", x + "px " + y + "px");
+    const transition = document.startViewTransition(() => flushSync(change));
+    transition.ready.catch(() => undefined);
+}
 
 function logo()
 {
@@ -16,5 +31,5 @@ export function Header({ theme, next, busy, open }: Props)
     const copy = useContext(LocaleContext);
     const Icon = symbols[theme];
     const label = copy.theme + " (" + copy[theme] + ")";
-    return <header className="topbar"><div className="brand">{logo()}Cutout</div><div className="actions"><button type="button" className="icon" data-theme={theme} title={label} aria-label={label} onClick={() => next(opposite[theme])}><Icon/></button><span className="divider"/><button className="icon" type="button" disabled={busy} title={copy.settings} aria-label={copy.settings} onClick={open}><Settings/></button></div></header>;
+    return <header className="topbar"><div className="brand">{logo()}Cutout</div><div className="actions"><button type="button" className="icon" data-theme={theme} title={label} aria-label={label} onClick={event => switchTheme(event.currentTarget, next)}><Icon/></button><span className="divider"/><button className="icon" type="button" disabled={busy} title={copy.settings} aria-label={copy.settings} onClick={open}><Settings/></button></div></header>;
 }
