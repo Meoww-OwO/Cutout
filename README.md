@@ -14,9 +14,15 @@ The source tree in Git excludes generated files. Build them with the commands be
 
 Drop a JPG, PNG or WebP into the frame, paste it or use the file picker. During the first run, the loader reports bytes received for the WASM engine and the weights. Inference and encoding advance the percentage at stage boundaries.
 
-Compare the original with the result. Save the image with the download button or drag the preview into a compatible desktop file manager. Choose another image to continue. The browser releases the old image after a successful replacement or when you close the preview.
+The preview sweeps from the original to the result once the output loads. Select Original or Result to reverse the sweep, even while it is moving. Save the image with the download button or drag the preview into a compatible desktop file manager. Choose another image to continue. The browser releases the old image after a successful replacement or when you close the preview.
 
 Cutout sets no file-size, edge-length or pixel-count quota on photos. The output keeps the decoded source resolution unless you specify another size. Browser decoders, canvases, WebAssembly addressing, device memory and storage still have physical limits. If a device struggles to export, try entering a smaller width. The source must still fit in the decoder. A distinct foreground subject works best. Hair, glass and multiple subjects can need adjustments.
+
+## Motion and keyboard controls
+
+Press Enter or Space on the image picker or the settings button. Escape dismisses Settings and restores focus. On supported browsers the toolbar theme switch reveals the new palette from the button. The settings panel keeps its tabs in place while you change the model, image format or preset.
+
+Turn on reduced motion in the operating system for a static selection indicator and immediate comparisons. Cutout tracks this preference while the page is open. The progress percentage, loading stages, cancellation and download actions remain available.
 
 ## General settings
 
@@ -126,7 +132,7 @@ Set CHROMIUM_PATH to an installed Chromium executable to use it instead of Playw
 | coverage | Check Rust region coverage and browser condition coverage |
 | stress | Run 10,000 seeded parser, mask and orientation cases |
 | large | Exercise a large model and a full-resolution photo offline |
-| bench | Measure release WebAssembly performance |
+| bench | Measure release WebAssembly performance and Chromium frame intervals |
 | audit | Check npm and Cargo dependencies |
 | clean | Remove build and coverage output |
 

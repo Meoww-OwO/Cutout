@@ -56,6 +56,16 @@ The application shell coordinates the editor and preferences. Browser adapters d
 
 The generated outputs are `dist/`, `public/runtime/`, `.next/` and `out/`. The compiler generates the WebAssembly bindings. The asset builder computes byte lengths and SHA-256 digests. The exported site requests content-versioned resources separately. The portable build replaces these URLs with embedded resources and disallows HTTP connections through its content security policy.
 
+## Motion and accessibility
+
+Both editions include app/motion.css. The engine and model run independently of each transition. The drop target moves its dashed border only during a drag. The progress meter follows the worker percentage, with a native progress element for assistive technology. Animate UI [Sliding Number](https://animate-ui.com/docs/primitives/animate-ui/sliding-number) rolls the visual digits. The scanner illustrates activity during inference.
+
+The result stays in one draggable image. A clipped, pointer-transparent layer displays the original until the result loads. The boundary and the clip share a 540 ms easing curve, so repeated comparisons reverse from the current position. The export link always points at the encoded result.
+
+Animate UI [Highlight](https://animate-ui.com/docs/primitives/animate-ui/highlight) follows the active tab, theme, quality or format. A fixed panel height within the viewport keeps the controls at the same position across tabs. Only the active view mounts, so switching views releases an open scanner. Dismissal makes the dialog inert and waits for its own animations to settle. Camera and model checks skip the exit transition. Applying a draft closes the panel after the storage operation completes.
+
+The toolbar uses a circular View Transition when supported. Its update reads the current theme even if an earlier reveal was interrupted. The root palette and toolbar icon update together. Settings and system changes update the theme directly. The OS reduced-motion preference disables spatial effects and continuous decoration. Native controls, focus and progress remain usable. The UI libraries and their license texts ship locally.
+
 ## Settings and compatibility
 
 The workspace owns the preferred language and theme. It resolves browser language preferences in order and listens to languagechange and the dark-mode media query. The root color tokens, toolbar icon and active dictionary update together. The system control remains selected while the icon follows the effective theme. Closing the dialog retains these choices. Model and output changes are drafts until Apply.
@@ -89,6 +99,8 @@ The deterministic fault tests cover all interruption positions in a five-byte st
 
 The end-to-end test uses Playwright with the exported Next.js app at 1440 by 900 and the offline HTML at 375 by 812. It checks downloaded PNG pixels and dimensions, JPEG and WebP signatures, drag MIME types, UTF-8 PNG metadata, QR and JSON round trips, theme persistence, system changes, all four languages, a multi-input ONNX graph and reload. The test records network requests. The hosted run permits only GETs to its own loopback origin. The offline run expects zero HTTP requests. The narrow viewport simulates a mobile layout on desktop Chromium.
 
+The motion cases switch reduced motion during a drag, check rapid changes against the actual marker and button bounds, reverse the comparison and verify focus restoration. Component tests interrupt a theme change and cancel an active dialog exit. Failed animations must not prevent the next action.
+
 Run `make stress` to exercise 10,000 generated inputs. This checks truncated and invalid JSON, round trips, mask lengths, non-finite predictions and reflection invariants. Set SEED to replay a failure. The stress cases supplement deterministic tests.
 
 Run `make large` on a host with enough free memory for several simultaneous buffers. The offline worker processed a 33,875,069-byte PNG at 8400 by 2010 and a 134,217,864-byte ONNX with an input height of 1025. The fixture uses trailing photo padding and a large ONNX document string. It verifies transport, dimensions, model loading and encoding beyond the former limits. It does not predict the memory needed for a graph with that many bytes of learned parameters.
@@ -121,17 +133,36 @@ The numerical tests include endpoints, invalid input bytes, a zero-valued image,
 
 The release benchmark runs the exact WASM artifact through Node. Each case warms up before measurement. The input is a deterministic 320 by 320 RGBA pattern. Network timings exclude file selection, decoding and PNG encoding. RSS is the high-water mark of the running process, so later rows may retain earlier peaks. The seven-run inference samples provide a comparison on this machine. Their empirical 99th percentile is the maximum.
 
-Measured on 2026-12-27 with Linux 6.18.64, AMD EPYC 9V74, 9 visible CPUs, 9,967 MiB RAM, Node 24.24.0 and Rust 1.101.0. Run `make bench` to reproduce. The verification case adds a SHA-256 check to a load of the same graph. The truncated case times rejection of the first 64 bytes. The largest matte covers the supported 1024 by 1024 mask limit.
+Measured on 2026-12-27 with Linux 6.18.64, AMD EPYC 9V74, 9 visible CPUs, 9,967 MiB RAM, Node 24.24.0 and Rust 1.101.0. Run `make bench` to reproduce. The verification case adds a SHA-256 check to a load of the same graph. The truncated case times rejection of the first 64 bytes. The largest matte in this benchmark is 1024 by 1024.
 
 | Workload | Runs | Median ms | P99 ms | Max ms | Operations/s | Peak RSS MiB | WASM MiB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| truncated | 100 | 0.009 | 0.047 | 0.071 | 83848.864 | 218.695 | 143.688 |
-| load | 100 | 6.996 | 12.345 | 16.331 | 137.435 | 218.695 | 143.688 |
-| verified | 100 | 10.998 | 66.794 | 87.289 | 79.243 | 218.695 | 143.688 |
-| matte 160 | 100 | 0.249 | 0.507 | 0.572 | 3633.291 | 218.695 | 143.688 |
-| matte 320 | 100 | 1.066 | 2.220 | 3.140 | 883.590 | 225.961 | 143.688 |
-| matte 1024 | 100 | 11.291 | 16.323 | 20.734 | 84.883 | 273.961 | 143.688 |
-| standard | 7 | 2983.967 | 3524.945 | 3524.945 | 0.336 | 273.961 | 143.688 |
-| fine | 7 | 5668.254 | 6425.493 | 6425.493 | 0.176 | 279.711 | 143.688 |
+| truncated | 100 | 0.011 | 0.047 | 0.061 | 69217.229 | 208.148 | 143.688 |
+| load | 100 | 5.885 | 8.210 | 8.860 | 166.732 | 210.023 | 143.688 |
+| verified | 100 | 10.068 | 48.440 | 191.671 | 78.024 | 214.270 | 143.688 |
+| matte 160 | 100 | 0.238 | 0.516 | 0.588 | 3835.635 | 214.270 | 143.688 |
+| matte 320 | 100 | 1.024 | 1.304 | 1.355 | 957.199 | 222.809 | 143.688 |
+| matte 1024 | 100 | 9.852 | 12.376 | 12.921 | 99.924 | 270.684 | 143.688 |
+| standard | 7 | 2723.415 | 3008.768 | 3008.768 | 0.365 | 271.059 | 143.688 |
+| fine | 7 | 4982.061 | 5324.831 | 5324.831 | 0.199 | 276.809 | 143.688 |
 
-The release passed 92 Vitest cases and 11 native tests. Istanbul covered all 668 statements, 554 lines, 294 functions, 298 branches and 36 independent conditions in the measured product scope. The native report covered all 67 functions, 242 lines and 409 regions. The end-to-end run used seed 18500 and the stress run used seed 2213250586. The exported Next.js run issued 44 same-origin GET requests. The standalone run issued zero HTTP requests.
+The release passed 95 Vitest cases and 11 native tests. Istanbul covered all 699 statements, 580 lines, 306 functions, 310 branches and 38 independent conditions in the measured product scope. The native report covered all 67 functions, 242 lines and 409 regions. The end-to-end run used seed 41151 and the stress run used seed 4202939014. The exported Next.js run issued 44 same-origin GET requests. The standalone run issued zero HTTP requests.
+
+### Animation timing
+
+The Chromium 158.0.8127.0 benchmark uses the same Linux machine and the release HTML in offline mode. It cycles through the three settings tabs, then alternates the preview of a processed 1200 by 960 PNG. Each sequence warms up for six actions and samples 18 actions spaced 160 ms apart. The narrow viewport is 375 by 812. The wide viewport is 1440 by 900. To compare an earlier build, run `node tests/bench/motion.mjs /path/to/Cutout.html`.
+
+These measurements describe requestAnimationFrame callback intervals. Physical display refresh, GPU presentation and real phone performance require device testing. The peak is the largest sampled JavaScript heap, excluding the worker and native graphics allocations.
+
+| Build | Action and width | Frames | Median ms | P99 ms | Max ms | Callbacks/s | Peak JS MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0427681 | tabs 1440 | 171 | 16.70 | 16.80 | 50.00 | 59.31 | 18.01 |
+| 0427681 | compare 1440 | 165 | 16.70 | 66.70 | 66.70 | 57.23 | 19.87 |
+| 0427681 | tabs 375 | 162 | 16.70 | 66.60 | 183.30 | 55.55 | 18.09 |
+| 0427681 | compare 375 | 167 | 16.70 | 33.30 | 83.30 | 57.92 | 19.85 |
+| d0f86c8 | tabs 1440 | 171 | 16.70 | 16.80 | 50.00 | 59.31 | 20.98 |
+| d0f86c8 | compare 1440 | 172 | 16.70 | 16.80 | 33.30 | 59.65 | 21.90 |
+| d0f86c8 | tabs 375 | 171 | 16.70 | 16.80 | 50.00 | 59.31 | 20.97 |
+| d0f86c8 | compare 375 | 168 | 16.70 | 50.00 | 66.60 | 58.27 | 21.80 |
+
+The median was 16.70 ms in every case. The narrow comparison had a longer P99 interval in the new run, up from 33.30 to 50.00 ms. The measured maximum fell from 83.30 to 66.60 ms. These short runs can vary with host scheduling. The new UI used about 2 to 3 MiB more sampled JavaScript heap. The portable artifact grew from 11,822,263 to 12,044,654 bytes. The default model and engine were unchanged.
