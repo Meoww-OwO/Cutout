@@ -43,7 +43,9 @@ large: build
 	node tests/e2e/large.mjs
 
 bench: assets
+	node tools/portable.mjs
 	node tests/bench/engine.mjs
+	node tests/bench/motion.mjs
 
 audit: setup
 	npm audit
