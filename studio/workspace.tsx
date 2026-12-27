@@ -1,21 +1,21 @@
 "use client";
 
 import { Component, createRef } from "react";
-import { AlertCircle, LockKeyhole, X } from "lucide-react";
+import { AlertCircle, X } from "lucide-react";
 import { ACCEPT, checkPhoto, FORMATS } from "../core/photo/input/limits";
-import type { Preset, Theme } from "../core/preferences/preset/schema";
+import type { Language, Preset, Theme } from "../core/preferences/preset/schema";
 import { disk, empty, restore, save, type Workspace as Local } from "../browser/preferences/storage/vault";
 import { milestone, type Outcome, type Progress } from "../browser/photo/task/protocol";
 import { Session } from "../browser/photo/task/session";
 import { Header } from "./shared/controls/brand";
 import { Status } from "./shared/controls/status";
-import { message, vi } from "./shared/language/vi";
+import { LocaleContext, appearance, locale, message, translations, type Appearance, type Locale } from "./shared/language/locale";
 import { Dropzone } from "./photo/upload/dropzone";
 import { Preview, type Picture } from "./photo/export/preview";
 import { Panel } from "./preferences/dialog/panel";
 
 type Props = { worker: string, illustration: string };
-type State = { workspace: Local, open: boolean, saving: boolean, notice: string, progress?: Progress, picture?: Picture };
+type State = { language: Locale, theme: Appearance, workspace: Local, open: boolean, saving: boolean, notice: string, progress?: Progress, picture?: Picture };
 
 function revoke(picture?: Picture)
 {
@@ -26,22 +26,23 @@ function revoke(picture?: Picture)
     }
 }
 
-function privacy()
-{
-    return <div className="caption"><span><LockKeyhole/>{vi.privacy}</span><span>{vi.formats}<i/>{vi.limit}</span></div>;
-}
-
 export default class Workspace extends Component<Props, State>
 {
-    state: State = { workspace: empty, open: false, saving: false, notice: "" };
+    state: State = { language: "en", theme: "light", workspace: empty, open: false, saving: false, notice: "" };
     private readonly picker = createRef<HTMLInputElement>();
     private readonly paste = (event: ClipboardEvent) => this.clipboard(event);
     private readonly block = (event: DragEvent) => event.preventDefault();
     private job?: Session;
+    private scheme!: MediaQueryList;
+    private readonly synchronize = () => this.initialize(this.state.workspace);
     private queue: Promise<boolean> = Promise.resolve(true);
 
     componentDidMount()
     {
+        this.scheme = window.matchMedia("(prefers-color-scheme: dark)");
+        this.scheme.addEventListener("change", this.synchronize);
+        window.addEventListener("languagechange", this.synchronize);
+        this.synchronize();
         document.documentElement.dataset.keyboard = /Mac|iPhone|iPad/.test(navigator.platform) ? "command" : "control";
         document.addEventListener("paste", this.paste);
         window.addEventListener("drop", this.block);
@@ -53,6 +54,8 @@ export default class Workspace extends Component<Props, State>
     {
         this.job?.cancel();
         revoke(this.state.picture);
+        this.scheme.removeEventListener("change", this.synchronize);
+        window.removeEventListener("languagechange", this.synchronize);
         document.removeEventListener("paste", this.paste);
         window.removeEventListener("drop", this.block);
         window.removeEventListener("dragover", this.block);
@@ -60,13 +63,17 @@ export default class Workspace extends Component<Props, State>
 
     private initialize(workspace: Local)
     {
-        document.documentElement.dataset.theme = workspace.profile.theme;
-        this.setState({ workspace });
+        const language = locale(workspace.profile.language, navigator.languages.length ? navigator.languages : [navigator.language]);
+        const theme = appearance(workspace.profile.theme, this.scheme.matches);
+        document.documentElement.lang = language;
+        document.documentElement.dataset.theme = theme;
+        document.title = "Cutout | " + translations[language].mobile;
+        this.setState({ workspace, language, theme });
     }
 
     private storageError()
     {
-        this.setState({ notice: vi.storage });
+        this.setState({ notice: "storage" });
     }
 
     private persist(workspace: Local)
@@ -82,9 +89,9 @@ export default class Workspace extends Component<Props, State>
         return false;
     }
 
-    private theme(theme: Theme)
+    private personalize(theme: Theme, language: Language)
     {
-        this.persist({ ...this.state.workspace, profile: { ...this.state.workspace.profile, theme } });
+        this.persist({ ...this.state.workspace, profile: { ...this.state.workspace.profile, theme, language } });
     }
 
     private saveList(presets: Preset[])
@@ -143,7 +150,7 @@ export default class Workspace extends Component<Props, State>
 
     private fail(code: string)
     {
-        this.setState({ progress: undefined, notice: message(code) });
+        this.setState({ progress: undefined, notice: code });
     }
 
     private finish(source: File, output: Outcome)
@@ -194,16 +201,18 @@ export default class Workspace extends Component<Props, State>
 
     private settings()
     {
-        return <Panel saving={this.state.saving} workspace={this.state.workspace} worker={this.props.worker} close={() => this.setState({ open: false })} save={local => this.apply(local)} list={entries => this.saveList(entries)}/>;
+        return <Panel personalize={(theme, language) => this.personalize(theme, language)} saving={this.state.saving} workspace={this.state.workspace} worker={this.props.worker} close={() => this.setState({ open: false })} save={local => this.apply(local)} list={entries => this.saveList(entries)}/>;
     }
 
     private notice()
     {
-        return <div className="alert" role="alert"><AlertCircle/><span>{this.state.notice}</span><button className="icon" aria-label={vi.dismiss} onClick={() => this.setState({ notice: "" })}><X/></button></div>;
+        const copy = translations[this.state.language];
+        return <div className="alert" role="alert"><AlertCircle/><span>{this.state.notice === "storage" ? copy.storage : message(copy, this.state.notice)}</span><button className="icon" aria-label={copy.dismiss} onClick={() => this.setState({ notice: "" })}><X/></button></div>;
     }
 
     render()
     {
-        return <div className="workspace"><Header busy={!!this.state.progress} theme={this.state.workspace.profile.theme} next={theme => this.theme(theme)} open={() => this.setState({ open: true })}/><main><input ref={this.picker} hidden type="file" accept={ACCEPT} aria-label={vi.pick} onChange={event => this.upload(event.currentTarget)}/>{this.body(this.state)}{privacy()}{this.state.notice ? this.notice() : null}</main>{this.state.open ? this.settings() : null}</div>;
+        const copy = translations[this.state.language];
+        return <LocaleContext.Provider value={copy}><div className="workspace"><Header busy={!!this.state.progress} theme={this.state.theme} next={theme => this.personalize(theme, this.state.workspace.profile.language)} open={() => this.setState({ open: true })}/><main><input ref={this.picker} hidden type="file" accept={ACCEPT} aria-label={copy.pick} onChange={event => this.upload(event.currentTarget)}/>{this.body(this.state)}{this.state.notice ? this.notice() : null}</main>{this.state.open ? this.settings() : null}</div></LocaleContext.Provider>;
     }
 }

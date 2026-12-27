@@ -1,7 +1,7 @@
 import { Component, createRef } from "react";
 import { X } from "lucide-react";
 import { fromVideo } from "../../../browser/preferences/sharing/camera";
-import { vi } from "../../shared/language/vi";
+import { LocaleContext, type Copy } from "../../shared/language/locale";
 
 type Props = { receive: (text: string) => void, close: () => void, fail: () => void };
 const delay = 250;
@@ -13,6 +13,8 @@ function stop(stream: MediaStream)
 
 export class Scanner extends Component<Props>
 {
+    static contextType = LocaleContext;
+    declare context: Copy;
     private readonly video = createRef<HTMLVideoElement>();
     private stream?: MediaStream;
     private timer?: ReturnType<typeof setTimeout>;
@@ -70,6 +72,6 @@ export class Scanner extends Component<Props>
 
     render()
     {
-        return <div className="camera"><video ref={this.video} muted playsInline/><p>{vi.position}</p><button className="secondary" onClick={this.props.close}><X/>{vi.stop}</button></div>;
+        return <div className="camera"><video ref={this.video} muted playsInline/><p>{this.context.position}</p><button className="secondary" onClick={this.props.close}><X/>{this.context.stop}</button></div>;
     }
 }

@@ -4,7 +4,7 @@ import Workspace from "../../studio/workspace";
 import { default as panelText } from "../../app/page";
 import { empty, disk } from "../../browser/preferences/storage/vault";
 import { Session } from "../../browser/photo/task/session";
-import { vi as words } from "../../studio/shared/language/vi";
+import { en as words } from "../../studio/shared/language/en";
 import { createPreset, defaults } from "../../core/preferences/preset/schema";
 import { qrImage } from "../../browser/preferences/sharing/codec";
 import { click, config, confirm, dialog, drag, element, fill, gear, model, paste, pause, photo, presets, primary, qr, saved, upload, visible } from "../support/browser/dom";
@@ -60,7 +60,7 @@ async function workspace()
     await mount();
     expect(panelText().props.illustration).toContain("collage.webp");
     await click(".actions button");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("dark");
     await click(".drop .pick");
     await upload(primary);
     document.dispatchEvent(new ClipboardEvent("paste"));
@@ -93,7 +93,7 @@ async function workspace()
     await click(confirm);
     expect(element(".canvas")).toBeTruthy();
     await click(gear);
-    await click(".toggle input");
+    await click("input[name=invert]");
     await click(confirm);
     expect(element(".waiting")).toBeTruthy();
     await deliver({ ...picture(), blob: new Blob([new Uint8Array(1024 * 1024)]) });
@@ -127,8 +127,8 @@ async function faults()
     await pause();
     expect(element(".alert")).toBeTruthy();
     await upload(primary, photo);
-    await deliver({ kind: "failure", error: "size" });
-    expect(element(".alert").innerText).toContain("32");
+    await deliver({ kind: "failure", error: "memory" });
+    expect(element(".alert").innerText).toContain(words.errors.memory);
     await upload(primary, photo);
     await deliver(inspected);
     expect(element(".alert").innerText).toContain("WASM");
@@ -142,8 +142,10 @@ async function settings()
     await paste(photo);
     await click(".segments button:last-child");
     await click(".block:last-child .segments button:last-child");
-    expect(element(".block:last-child small").innerText).toContain(words.twoPass);
+    expect(element(".controls > .block:last-child small").innerText).toContain(words.twoPass);
     await fill("input[type=range]", "27");
+    await fill(".range + .range input", "35");
+    expect(element(".range + .range output").textContent).toBe("35%");
     expect(element("output").textContent).toBe("27%");
     await click("footer .text-btn");
     expect(element("output").textContent).toBe("50%");
@@ -165,11 +167,11 @@ async function settings()
     await upload(model, modelFile);
     await deliver(inspected);
     await fill(".field select", "unit");
-    await fill(".block select", "");
-    expect(element(".field")).toBeNull();
-    await fill(".block select", inspected.model.hash);
+    await fill("select[name=model]", "");
+    expect(element<HTMLSelectElement>("select[name=normalization]").value).toBe("imagenet");
+    await fill("select[name=model]", inspected.model.hash);
     await click(".row .icon");
-    expect(element(".field")).toBeNull();
+    expect(element<HTMLSelectElement>("select[name=normalization]").value).toBe("imagenet");
     await click(confirm);
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(disk.write).toHaveBeenCalled();
@@ -266,7 +268,7 @@ async function durable()
     vi.mocked(disk.write).mockReturnValueOnce(write.promise);
     await mount();
     await click(gear);
-    await click(".toggle input");
+    await click("input[name=invert]");
     await click(confirm);
     expect(element(".panel").getAttribute("aria-busy")).toBe("true");
     write.resolve();
@@ -281,3 +283,111 @@ test("validates custom weights and edits the configuration", settings);
 test("saves, exports and imports presets", library);
 test("recovers from camera denial or a stopped stream", camera);
 test("keeps large jobs alive until explicitly cancelled", unlimited);
+
+async function personal()
+{
+    const preferences = vi.spyOn(navigator, "languages", "get").mockReturnValue(["vi-VN", "en-US"]);
+    const theme = window.matchMedia("(prefers-color-scheme: dark)");
+    const mode = vi.spyOn(theme, "matches", "get").mockReturnValue(false);
+    vi.spyOn(window, "matchMedia").mockReturnValue(theme);
+    await mount();
+    expect(document.documentElement.lang).toBe("vi");
+    expect(element(".actions .lucide-sun")).toBeTruthy();
+    await click(gear);
+    await click("[data-choice=dark]");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(element(".actions .lucide-moon")).toBeTruthy();
+    await fill("select[name=language]", "ja");
+    expect(document.documentElement.lang).toBe("ja");
+    expect(element("h2").textContent).toBe("\u8a2d\u5b9a");
+    await click(".panel-top button");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    await click(".actions button");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    await click(gear);
+    expect(element("[data-choice=light]").getAttribute("aria-pressed")).toBe("true");
+    await click("[data-choice=system]");
+    mode.mockReturnValue(true);
+    theme.dispatchEvent(new Event("change"));
+    await pause();
+    expect(element(".actions .lucide-moon")).toBeTruthy();
+    expect(element("[data-choice=system]").getAttribute("aria-pressed")).toBe("true");
+    preferences.mockReturnValue(["es-MX"]);
+    window.dispatchEvent(new Event("languagechange"));
+    await pause();
+    expect(document.documentElement.lang).toBe("ja");
+    await fill("select[name=language]", "auto");
+    expect(document.documentElement.lang).toBe("es");
+    preferences.mockReturnValue([]);
+    vi.spyOn(navigator, "language", "get").mockReturnValue("xx-ZZ");
+    window.dispatchEvent(new Event("languagechange"));
+    await pause();
+    expect(document.documentElement.lang).toBe("en");
+    await click(confirm);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+}
+
+async function argumentsEditor()
+{
+    await mount();
+    await click(gear);
+    await click("details.advanced > summary");
+    await fill("[name=normalization]", "custom");
+    await fill("[name=inputLayout]", "nhwc");
+    await fill("[name=outputLayout]", "nhwc");
+    await fill("[name=inputWidth]", "1025");
+    await fill("[name=inputHeight]", "12");
+    await fill("[name=inputHeight]", "");
+    await fill("[name=imageIndex]", "1");
+    await fill("[name=outputIndex]", "2");
+    await fill("[name=channel]", "3");
+    await fill("[name=activation]", "sigmoid");
+    await click("[name=bgr]");
+    const input = element<HTMLTextAreaElement>("textarea");
+    expect(JSON.parse(input.value)).toEqual({ inputLayout: "nhwc", outputLayout: "nhwc", inputWidth: 1025, imageIndex: 1, outputIndex: 2, channel: 3, activation: "sigmoid", bgr: true });
+    await click("[data-tab=presets]");
+    await click("[data-tab=config]");
+    await click("details.advanced > summary");
+    await fill("textarea", "{");
+    expect(element("textarea").getAttribute("aria-invalid")).toBe("true");
+    expect(element<HTMLInputElement>(model).disabled).toBe(true);
+    expect(element<HTMLButtonElement>(confirm).disabled).toBe(true);
+    await click(".reset-args");
+    expect(element<HTMLTextAreaElement>("textarea").value).toBe("{}");
+    await fill("textarea", '{"std":[0.5,0.5,0.5],"bgr":true}');
+    expect(element<HTMLInputElement>("[name=bgr]").checked).toBe(true);
+    await upload(model, modelFile);
+    expect(TestWorker.current.request?.settings?.args.std).toEqual([0.5, 0.5, 0.5]);
+    await deliver(inspected);
+    await click(confirm);
+    await paste(photo);
+    expect(TestWorker.current.request?.settings?.args.bgr).toBe(true);
+}
+
+async function exportsPanel()
+{
+    await mount();
+    await click(gear);
+    await click("[data-tab=output]");
+    await fill("[name=filename]", "export-{name}");
+    await fill("[name=width]", "not a number");
+    await fill("[name=width]", "4294967296");
+    await fill("[name=height]", "720");
+    await fill("[name=width]", "900");
+    await fill("[name=title]", "Example");
+    await fill("[name=author]", "Test");
+    await fill("[name=copyright]", "Open");
+    await click("[name=transparent]");
+    await fill("[name=color]", "#165432");
+    await click("[data-format=jpeg]");
+    expect(element("[name=transparent]")).toBeNull();
+    await fill("input[type=range]", "95");
+    await click("[data-format=webp]");
+    await click(confirm);
+    await paste(photo);
+    expect(TestWorker.current.request?.settings?.output).toEqual({ filename: "export-{name}", format: "webp", width: 900, height: 720, title: "Example", author: "Test", copyright: "Open", transparent: false, color: "#165432", quality: 95 });
+}
+
+test("synchronizes the toolbar, system events and settings without applying", personal);
+test("keeps JSON, model controls and worker requests in sync", argumentsEditor);
+test("transfers export fields to the running job", exportsPanel);

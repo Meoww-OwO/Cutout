@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { createPreset, defaults } from "../../core/preferences/preset/schema";
 import { Presets } from "../../studio/preferences/sharing/presets";
-import { vi as words } from "../../studio/shared/language/vi";
+import { en as words } from "../../studio/shared/language/en";
 import { click, element, pause, qr, visible } from "../support/browser/dom";
 
 const video = vi.hoisted(() => vi.fn());
@@ -31,7 +31,7 @@ async function sequence()
     await visible(qr);
     generate.mockRejectedValueOnce(new Error("quota"));
     await click(qr);
-    expect(element(".notice").textContent).toContain(words.invalid);
+    expect(element(".notice").textContent).toContain(words.qrError);
     video.mockResolvedValueOnce(undefined).mockResolvedValueOnce(JSON.stringify(sample));
     await click(camera);
     await vi.waitFor(() => expect(chosen).toHaveBeenCalledWith(sample), { timeout: 3000 });

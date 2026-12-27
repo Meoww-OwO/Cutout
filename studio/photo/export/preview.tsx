@@ -1,6 +1,6 @@
 import { Component, type DragEvent } from "react";
 import { ArrowDownToLine, Eye, ImagePlus, MousePointer2, ScanLine, X } from "lucide-react";
-import { vi } from "../../shared/language/vi";
+import { LocaleContext, type Copy } from "../../shared/language/locale";
 
 export type Picture = { source: File, name: string, type: string, size: number, url: string, original: string, width: number, height: number };
 type Props = { photo: Picture, pick: () => void, clear: () => void };
@@ -22,6 +22,8 @@ export function dragFile(transfer: DataTransfer, photo: Picture)
 
 export class Preview extends Component<Props>
 {
+    static contextType = LocaleContext;
+    declare context: Copy;
     state = { before: false };
 
     private drag(event: DragEvent)
@@ -31,21 +33,21 @@ export class Preview extends Component<Props>
 
     private compare()
     {
-        return <button type="button" className="secondary compare" aria-pressed={this.state.before} onClick={() => this.setState({ before: !this.state.before })}>{this.state.before ? <ScanLine/> : <Eye/>}{this.state.before ? vi.cutout : vi.original}</button>;
+        return <button type="button" className="secondary compare" aria-pressed={this.state.before} onClick={() => this.setState({ before: !this.state.before })}>{this.state.before ? <ScanLine/> : <Eye/>}{this.state.before ? this.context.cutout : this.context.original}</button>;
     }
 
     private photo({ original, url }: Picture)
     {
-        return <div className="canvas"><img src={this.state.before ? original : url} alt={this.state.before ? vi.original : vi.preview} draggable={!this.state.before} onDragStart={event => this.drag(event)}/>{this.compare()}<button type="button" aria-label={vi.dismiss} className="icon clear" onClick={this.props.clear}><X/></button></div>;
+        return <div className="canvas"><img src={this.state.before ? original : url} alt={this.state.before ? this.context.original : this.context.preview} draggable={!this.state.before} onDragStart={event => this.drag(event)}/>{this.compare()}<button type="button" aria-label={this.context.dismiss} className="icon clear" onClick={this.props.clear}><X/></button></div>;
     }
 
     private actions({ url, name, type }: Picture)
     {
-        return <div className="exports"><button type="button" className="secondary" onClick={this.props.pick}><ImagePlus/>{vi.another}</button><a className="primary" href={url} download={name} draggable="true" onDragStart={event => this.drag(event)}><ArrowDownToLine/>{vi.download} {type.slice(6).toUpperCase()}</a></div>;
+        return <div className="exports"><button type="button" className="secondary" onClick={this.props.pick}><ImagePlus/>{this.context.another}</button><a className="primary" href={url} download={name} draggable="true" onDragStart={event => this.drag(event)}><ArrowDownToLine/>{this.context.download} {type.slice(6).toUpperCase()}</a></div>;
     }
 
     render()
     {
-        return <section className="frame result">{this.photo(this.props.photo)}<div className="toolbar"><div className="details"><strong>{this.props.photo.width} {"\u00d7"} {this.props.photo.height} px {"\u00b7"} {sizeLabel(this.props.photo.size)}</strong><span><MousePointer2/>{vi.drag}</span></div>{this.actions(this.props.photo)}</div></section>;
+        return <section className="frame result">{this.photo(this.props.photo)}<div className="toolbar"><div className="details"><strong>{this.props.photo.width} {"\u00d7"} {this.props.photo.height} px {"\u00b7"} {sizeLabel(this.props.photo.size)}</strong><span><MousePointer2/>{this.context.drag}</span></div>{this.actions(this.props.photo)}</div></section>;
     }
 }

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { checkPhoto, checkDimensions, outputName, resize, PNG } from "../../../core/photo/input/limits";
-import { message, vi } from "../../../studio/shared/language/vi";
+import { message } from "../../../studio/shared/language/locale";
+import { vi } from "../../../studio/shared/language/vi";
 import { dragFile } from "../../../studio/photo/export/preview";
 
 function validate(size: number, type = PNG)
@@ -14,8 +15,8 @@ test("rejects empty uploads", () => expect(() => validate(0)).toThrow("empty"));
 test("allows large and wide bitmaps", () => expect(checkDimensions({ width: 10001, height: 9000 })).toBeUndefined());
 test("rejects empty bitmaps", () => expect(() => checkDimensions({ width: 0, height: 1 })).toThrow("decode"));
 test("handles empty base names", () => expect(outputName(".png", "", "png")).toBe("image-cutout.png"));
-test("does not expose arbitrary exception text", () => expect(message("__proto__")).toBe(vi.error));
-test("recognizes decode errors", () => expect(message("decode")).toContain("\u1ea3nh"));
+test("does not expose arbitrary exception text", () => expect(message(vi, "__proto__")).toBe(vi.error));
+test("recognizes decode errors", () => expect(message(vi, "decode")).toContain("\u1ea3nh"));
 
 function checkDrag(values: Map<string, string>)
 {

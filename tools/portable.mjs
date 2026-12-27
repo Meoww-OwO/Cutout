@@ -34,7 +34,7 @@ const client = await build({ entryPoints: ["entry/portable.tsx"], write: false, 
 const latin = font("latin", "U+0000-00FF,U+0100-017F,U+2000-206F,U+2122");
 const vietnamese = font("vietnamese", "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-036F,U+1EA0-1EF9");
 const styles = latin + vietnamese + stylePaths.map(text).join("\n");
-const head = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + policy + '"><title>Cutout</title><link rel="icon" href="' + uri("app/icon.svg", "image/svg+xml") + '"><style>' + styles + '</style></head>';
+const head = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + policy + '"><title>Cutout</title><link rel="icon" href="' + uri("app/icon.svg", "image/svg+xml") + '"><style>' + styles + '</style></head>';
 const body = '<body><main-root id="root"></main-root><script id="art" type="text/plain">' + uri("public/collage.webp", "image/webp") + '</script><script id="worker" type="text/plain">' + script(workerSource()) + '</script><script>' + script(client.outputFiles[0].text) + '</script>';
 const notices = ["public/weights/NOTICE.txt", "public/weights/LICENSE.txt", "node_modules/@fontsource-variable/inter/LICENSE", "node_modules/react/LICENSE", "node_modules/react-dom/LICENSE", "node_modules/jsqr/LICENSE", "node_modules/qrcode/license", "node_modules/lucide-react/LICENSE", "node_modules/idb-keyval/LICENCE", "node_modules/zod/LICENSE", "node_modules/crc-32/LICENSE"];
 

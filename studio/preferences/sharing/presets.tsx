@@ -4,7 +4,7 @@ import { createPreset, decodePreset, MAX_NAME, saveAs, type Preset, type Setting
 import { fromJson, jsonLink, qrImage } from "../../../browser/preferences/sharing/codec";
 import { fromPhoto } from "../../../browser/preferences/sharing/camera";
 import { ACCEPT } from "../../../core/photo/input/limits";
-import { vi } from "../../shared/language/vi";
+import { LocaleContext, type Copy } from "../../shared/language/locale";
 import { Scanner } from "./scanner";
 
 type Props = { settings: Settings, list: Preset[], title: string, rename: (name: string) => void, save: (list: Preset[]) => Promise<boolean>, choose: (preset: Preset) => void };
@@ -12,6 +12,8 @@ const json = ".json,application/json";
 
 export class Presets extends Component<Props>
 {
+    static contextType = LocaleContext;
+    declare context: Copy;
     state = { note: "", qr: "", camera: false, invalid: false };
 
     private export()
@@ -21,18 +23,18 @@ export class Presets extends Component<Props>
 
     private named(title: string)
     {
-        return createPreset(title ? title : vi.unnamed, this.props.settings);
+        return createPreset(title ? title : this.context.unnamed, this.props.settings);
     }
 
     private async store()
     {
         try
         {
-            this.notice(await this.props.save(saveAs(this.props.list, createPreset(this.props.title, this.props.settings))) ? vi.saved : vi.storage);
+            this.notice(await this.props.save(saveAs(this.props.list, createPreset(this.props.title, this.props.settings))) ? this.context.saved : this.context.storage);
         }
         catch
         {
-            this.notice(vi.invalidName, true);
+            this.notice(this.context.invalidName, true);
         }
     }
 
@@ -44,7 +46,7 @@ export class Presets extends Component<Props>
     private apply(preset: Preset)
     {
         this.props.choose(preset);
-        this.notice(vi.imported);
+        this.notice(this.context.imported);
     }
 
     private decode(text?: string)
@@ -55,7 +57,7 @@ export class Presets extends Component<Props>
         }
         catch
         {
-            this.notice(vi.invalid, true);
+            this.notice(this.context.invalid, true);
         }
     }
 
@@ -76,7 +78,7 @@ export class Presets extends Component<Props>
         }
         catch
         {
-            this.notice(vi.invalid, true);
+            this.notice(this.context.invalid, true);
         }
     }
 
@@ -96,12 +98,12 @@ export class Presets extends Component<Props>
 
     private async remove(preset: Preset)
     {
-        this.notice(await this.props.save(this.props.list.filter(saved => saved.name !== preset.name)) ? "" : vi.storage);
+        this.notice(await this.props.save(this.props.list.filter(saved => saved.name !== preset.name)) ? "" : this.context.storage);
     }
 
     private row(preset: Preset)
     {
-        return <li key={preset.name}><button className="select-preset" onClick={() => this.apply(preset)}><span>{preset.name}</span><small>{vi[preset.settings.quality]}</small></button><button className="icon" aria-label={vi.delete + " " + preset.name} onClick={() => this.remove(preset)}><Trash2/></button></li>;
+        return <li key={preset.name}><button className="select-preset" onClick={() => this.apply(preset)}><span>{preset.name}</span><small>{this.context[preset.settings.quality]}</small></button><button className="icon" aria-label={this.context.delete + " " + preset.name} onClick={() => this.remove(preset)}><Trash2/></button></li>;
     }
 
     private saveForm()
@@ -111,7 +113,7 @@ export class Presets extends Component<Props>
 
     private nameInput(exists: boolean)
     {
-        return <div className="save-wrap"><label htmlFor="preset-title">{vi.name}</label><div className="row"><input type="text" id="preset-title" maxLength={MAX_NAME} value={this.props.title} placeholder={vi.placeholder} onChange={event => this.rename(event.target.value.replace(/[\x00-\x1f\x7f]/g, ""))}/><button className="primary" onClick={() => this.store()}><Save/>{exists ? vi.replace : vi.save}</button></div></div>;
+        return <div className="save-wrap"><label htmlFor="preset-title">{this.context.name}</label><div className="row"><input type="text" id="preset-title" maxLength={MAX_NAME} value={this.props.title} placeholder={this.context.placeholder} onChange={event => this.rename(event.target.value.replace(/[\x00-\x1f\x7f]/g, ""))}/><button className="primary" onClick={() => this.store()}><Save/>{exists ? this.context.replace : this.context.save}</button></div></div>;
     }
 
     private rename(title: string)
@@ -122,12 +124,12 @@ export class Presets extends Component<Props>
 
     private exports()
     {
-        return <div className="block"><h3>{vi.copy}</h3><div className="row equal"><a className="secondary" download="cutout.json" href={jsonLink(this.export())}><FileDown/>{vi.json}</a><button className="secondary" onClick={() => this.share().catch(() => this.notice(vi.invalid, true))}>{this.state.qr ? <X/> : <QrCode/>}{this.state.qr ? vi.closeQr : vi.qr}</button></div>{this.state.qr && <div className="qr"><img src={this.state.qr} alt={vi.qrAlt}/><a className="text-btn" download="cutout-qr.png" href={this.state.qr}><Download/>{vi.qrDownload}</a></div>}<small>{vi.shareNote}</small></div>;
+        return <div className="block"><h3>{this.context.copy}</h3><div className="row equal"><a className="secondary" download="cutout.json" href={jsonLink(this.export())}><FileDown/>{this.context.json}</a><button className="secondary" onClick={() => this.share().catch(() => this.notice(this.context.qrError, true))}>{this.state.qr ? <X/> : <QrCode/>}{this.state.qr ? this.context.closeQr : this.context.qr}</button></div>{this.state.qr && <div className="qr"><img src={this.state.qr} alt={this.context.qrAlt}/><a className="text-btn" download="cutout-qr.png" href={this.state.qr}><Download/>{this.context.qrDownload}</a></div>}<small>{this.context.shareNote}</small></div>;
     }
 
     private imports()
     {
-        return <div className="block"><h3>{vi.import}</h3><div className="row equal wrap">{this.file(json, vi.upload, FileUp)}{this.file(ACCEPT, vi.qrFile, ImageUp)}<button className="secondary" onClick={() => this.setState({ camera: true, qr: "", note: "" })}><Camera/>{vi.scan}</button></div>{this.state.camera && <Scanner receive={text => this.decode(text)} close={() => this.notice("")} fail={() => this.notice(vi.camera, true)}/>}</div>;
+        return <div className="block"><h3>{this.context.import}</h3><div className="row equal wrap">{this.file(json, this.context.upload, FileUp)}{this.file(ACCEPT, this.context.qrFile, ImageUp)}<button className="secondary" onClick={() => this.setState({ camera: true, qr: "", note: "" })}><Camera/>{this.context.scan}</button></div>{this.state.camera && <Scanner receive={text => this.decode(text)} close={() => this.notice("")} fail={() => this.notice(this.context.camera, true)}/>}</div>;
     }
 
     render()

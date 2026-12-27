@@ -238,3 +238,18 @@ progress::-moz-progress-bar
         left: 10px;
     }
 }
+
+@media (max-width: 390px)
+{
+    .exports > *
+    {
+        font-size: 13px;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .toolbar
+    {
+        padding-inline: 10px;
+    }
+}

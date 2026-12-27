@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { PNG } from "pngjs";
 import { server } from "../../tools/serve.mjs";
 import { picture, mask } from "../support/runner/photo.mjs";
+import { customExport, preferences } from "./preferences.mjs";
 
 const host = "127.0.0.1";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -100,15 +101,15 @@ async function custom(page)
     await page.locator(".clear").click();
     await page.locator(settings).click();
     await page.locator('input[accept=".onnx"]').setInputFiles("tests/support/onnx/mean.onnx");
-    await page.locator(".field select").waitFor();
-    await page.locator(".field select").selectOption("unit");
+    await page.locator("select[name=model] option:nth-child(2)").waitFor({ state: "attached" });
+    await page.locator("select[name=normalization]").selectOption("unit");
     await page.locator(".block:last-child .segments button:last-child").click();
     await page.locator(accept).click();
     await page.waitForFunction(() => !document.querySelector("dialog"));
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
     await page.locator(settings).click();
-    assert.equal(await page.locator(".field select").inputValue(), "unit");
+    assert.equal(await page.locator("select[name=normalization]").inputValue(), "unit");
     await page.locator(tab).click();
     assert.equal(await page.locator(".select-preset span").textContent(), "Studio");
     await page.locator(".panel-top button").click();
@@ -132,7 +133,7 @@ function network(request, log)
 
 async function scenario(url, viewport, offline)
 {
-    const page = await browser.newPage({ viewport, offline, acceptDownloads: true, colorScheme: "light" });
+    const page = await browser.newPage({ viewport, offline, locale: offline ? "vi-VN" : "fr-FR", acceptDownloads: true, colorScheme: "light" });
     const requests = [];
     const errors = [];
     page.on("request", request => network(request, requests));
@@ -142,6 +143,7 @@ async function scenario(url, viewport, offline)
     {
         await page.goto(url, { waitUntil: "networkidle" });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
+        await preferences(page, offline ? "vi" : "en");
         await preset(page);
         const chooser = page.waitForEvent("filechooser");
         await page.locator(".pick").click();
@@ -149,6 +151,7 @@ async function scenario(url, viewport, offline)
         await page.locator("progress").waitFor();
         await examine(page, 400, 320, true);
         await custom(page);
+        await customExport(page, sample, download, drag);
         await page.locator(upload).setInputFiles({ name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) });
         await page.locator("main [role=alert]").waitFor();
         assert.deepEqual(errors, []);
