@@ -7,6 +7,7 @@ import type { Language, Preset, Theme } from "../core/preferences/preset/schema"
 import { disk, empty, restore, save, type Workspace as Local } from "../browser/preferences/storage/vault";
 import { milestone, type Outcome, type Progress } from "../browser/photo/task/protocol";
 import { Session } from "../browser/photo/task/session";
+import { Boundary } from "./shared/controls/boundary";
 import { Header } from "./shared/controls/brand";
 import { Status } from "./shared/controls/status";
 import { LocaleContext, appearance, locale, message, translations, type Appearance, type Locale } from "./shared/language/locale";
@@ -190,7 +191,7 @@ export default class Workspace extends Component<Props, State>
     {
         if (progress)
         {
-            return <section className="frame waiting"><Status progress={progress} cancel={() => this.cancel()}/></section>;
+            return <section className="frame waiting"><Boundary/><Status progress={progress} cancel={() => this.cancel()}/></section>;
         }
         if (picture)
         {

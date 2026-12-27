@@ -1,4 +1,5 @@
 import { Component, type DragEvent } from "react";
+import { Boundary } from "../../shared/controls/boundary";
 import { Upload } from "lucide-react";
 import { LocaleContext, type Copy } from "../../shared/language/locale";
 
@@ -34,6 +35,6 @@ export class Dropzone extends Component<Props>
 
     render()
     {
-        return <section aria-label={this.context.mobile} className={"frame drop" + (this.state.active ? " over" : "")} onDragOver={event => this.hover(event)} onDragLeave={() => this.setState({ active: false })} onDrop={event => this.drop(event)} onClick={this.props.pick}><div className="prompt"><img alt="" className="artwork" src={this.props.illustration} width="800" height="533" draggable="false"/><h1><span className="desktop">{this.state.active ? this.context.release : this.context.drop}</span><span className="handheld">{this.context.mobile}</span></h1>{shortcut(this.context)}<p className="handheld hint">{this.context.tap}</p><button type="button" className="primary pick"><Upload/>{this.context.pick}</button><span className="formats">{"JPG \u00b7 PNG \u00b7 WebP"}</span></div></section>;
+        return <section aria-label={this.context.mobile} className={"frame drop" + (this.state.active ? " over" : "")} onDragOver={event => this.hover(event)} onDragLeave={() => this.setState({ active: false })} onDrop={event => this.drop(event)} onClick={this.props.pick}><Boundary/><div className="prompt"><div className="art"><img alt="" className="artwork" src={this.props.illustration} width="800" height="533" draggable="false"/></div><h1><span className="desktop" key={String(this.state.active)}>{this.state.active ? this.context.release : this.context.drop}</span><span className="handheld">{this.context.mobile}</span></h1>{shortcut(this.context)}<p className="handheld hint">{this.context.tap}</p><button type="button" className="primary pick"><Upload/>{this.context.pick}</button><span className="formats">{"JPG \u00b7 PNG \u00b7 WebP"}</span></div></section>;
     }
 }

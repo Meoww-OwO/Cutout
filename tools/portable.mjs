@@ -2,7 +2,7 @@ import { build } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const directory = "node_modules/@fontsource-variable/inter/files/";
-const stylePaths = ["app/base.css", "app/editor.css", "app/panel.css"];
+const stylePaths = ["app/base.css", "app/editor.css", "app/panel.css", "app/motion.css"];
 const policy = "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src data: blob:; worker-src blob:; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'";
 
 function text(path)
@@ -36,6 +36,8 @@ const vietnamese = font("vietnamese", "U+0102-0103,U+0110-0111,U+0128-0129,U+016
 const styles = latin + vietnamese + stylePaths.map(text).join("\n");
 const head = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + policy + '"><title>Cutout</title><link rel="icon" href="' + uri("app/icon.svg", "image/svg+xml") + '"><style>' + styles + '</style></head>';
 const body = '<body><main-root id="root"></main-root><script id="art" type="text/plain">' + uri("public/collage.webp", "image/webp") + '</script><script id="worker" type="text/plain">' + script(workerSource()) + '</script><script>' + script(client.outputFiles[0].text) + '</script>';
-const notices = ["public/weights/NOTICE.txt", "public/weights/LICENSE.txt", "node_modules/@fontsource-variable/inter/LICENSE", "node_modules/react/LICENSE", "node_modules/react-dom/LICENSE", "node_modules/jsqr/LICENSE", "node_modules/qrcode/license", "node_modules/lucide-react/LICENSE", "node_modules/idb-keyval/LICENCE", "node_modules/zod/LICENSE", "node_modules/crc-32/LICENSE"];
+const notices = ["public/weights/NOTICE.txt", "public/weights/LICENSE.txt", "node_modules/@fontsource-variable/inter/LICENSE", "node_modules/react/LICENSE", "node_modules/react-dom/LICENSE", "node_modules/jsqr/LICENSE", "node_modules/qrcode/license", "node_modules/lucide-react/LICENSE", "node_modules/idb-keyval/LICENCE", "node_modules/zod/LICENSE", "node_modules/crc-32/LICENSE", "node_modules/@animate-ui/react/LICENSE.md", "node_modules/motion/LICENSE.md", "node_modules/framer-motion/LICENSE.md", "node_modules/motion-dom/LICENSE.md", "node_modules/motion-utils/LICENSE.md"];
 
-writeFileSync("dist/Cutout.html", head + body + '<template id="licenses">' + notices.map(text).join("\n").replaceAll("&", "&amp;").replaceAll("<", "&lt;") + "</template></body></html>");
+const licenses = notices.map(text).join("\n");
+writeFileSync("public/runtime/NOTICE.txt", licenses);
+writeFileSync("dist/Cutout.html", head + body + '<template id="licenses">' + licenses.replaceAll("&", "&amp;").replaceAll("<", "&lt;") + "</template></body></html>");

@@ -16,11 +16,13 @@
         "e2e": "node tests/e2e/editor.mjs"
     },
     "dependencies": {
+        "@animate-ui/react": "2.5.2",
         "@fontsource-variable/inter": "6.0.0",
         "crc-32": "1.2.2",
         "idb-keyval": "6.3.0",
         "jsqr": "1.4.0",
         "lucide-react": "1.96.0",
+        "motion": "15.0.3",
         "next": "16.5.3",
         "qrcode": "1.5.4",
         "react": "19.3.1",

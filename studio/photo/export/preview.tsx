@@ -24,7 +24,7 @@ export class Preview extends Component<Props>
 {
     static contextType = LocaleContext;
     declare context: Copy;
-    state = { before: false };
+    state = { before: false, ready: false };
 
     private drag(event: DragEvent)
     {
@@ -38,7 +38,7 @@ export class Preview extends Component<Props>
 
     private photo({ original, url }: Picture)
     {
-        return <div className="canvas"><img src={this.state.before ? original : url} alt={this.state.before ? this.context.original : this.context.preview} draggable={!this.state.before} onDragStart={event => this.drag(event)}/>{this.compare()}<button type="button" aria-label={this.context.dismiss} className="icon clear" onClick={this.props.clear}><X/></button></div>;
+        return <div className="canvas" data-before={this.state.before} data-ready={this.state.ready}><img onLoad={() => this.setState({ ready: true })} src={url} alt={this.state.before ? this.context.original : this.context.preview} draggable={!this.state.before} onDragStart={event => this.drag(event)}/><div aria-hidden="true" className="original"><div style={{ backgroundImage: "url(" + original + ")" }}/></div><div aria-hidden="true" className="seam"/>{this.compare()}<button type="button" aria-label={this.context.dismiss} className="icon clear" onClick={this.props.clear}><X/></button></div>;
     }
 
     private actions({ url, name, type }: Picture)

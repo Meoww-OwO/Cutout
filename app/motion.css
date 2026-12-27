@@ -1,0 +1,317 @@
+:root
+{
+    --settle: cubic-bezier(.2, .78, .24, 1);
+    --spring: cubic-bezier(.22, 1.35, .38, 1);
+    --sweep: cubic-bezier(.68, .04, .22, 1);
+    --press: 125ms;
+    --enter: 380ms;
+}
+
+.art
+{
+    line-height: 0;
+}
+
+.scan
+{
+    position: relative;
+    margin: 0 auto 24px;
+    width: 88px;
+    height: 76px;
+}
+
+.scan > *
+{
+    position: absolute;
+    inset: 0;
+}
+
+.scan-tiles
+{
+    inset: 10px 8px;
+    background: repeating-conic-gradient(var(--tile) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+    clip-path: inset(0 46% 0 0);
+}
+
+.scan-edge
+{
+    transform: translateX(54%);
+    border-inline-start: 2px solid currentColor;
+    left: 6px;
+    right: 6px;
+}
+
+.scan svg
+{
+    width: 100%;
+}
+
+.readout
+{
+    min-height: 17px;
+}
+
+@keyframes arrive
+{
+    from
+    {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@keyframes fade
+{
+    from
+    {
+        opacity: 0;
+    }
+}
+
+@keyframes lift
+{
+    0%
+    {
+        opacity: 0;
+        transform: translateY(18px) scale(.92) rotate(-3deg);
+    }
+
+    70%
+    {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.01) rotate(.5deg);
+    }
+
+    100%
+    {
+        transform: none;
+    }
+}
+
+@keyframes march
+{
+    to
+    {
+        stroke-dashoffset: -30;
+    }
+}
+
+@keyframes confirm
+{
+    from
+    {
+        transform: scale(.68);
+        opacity: 0;
+    }
+}
+
+@keyframes sweep
+{
+    from
+    {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to
+    {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes scan
+{
+    from
+    {
+        transform: translateX(0);
+    }
+
+    to
+    {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes gloss
+{
+    from
+    {
+        transform: translateX(-100%);
+    }
+
+    to
+    {
+        transform: translateX(350%);
+    }
+}
+
+@keyframes arrow
+{
+    45%
+    {
+        transform: translateY(var(--travel));
+    }
+}
+
+@media (prefers-reduced-motion: no-preference)
+{
+    .topbar, .boundary
+    {
+        animation: fade var(--enter) var(--settle) backwards;
+    }
+
+    .art
+    {
+        animation: lift 590ms var(--settle) backwards;
+    }
+
+    .prompt h1, .shortcut, .hint, .pick, .formats, .toolbar, .alert, .status
+    {
+        animation: arrive var(--enter) var(--settle) backwards;
+    }
+
+    .prompt h1, .toolbar
+    {
+        animation-delay: 50ms;
+    }
+
+    .shortcut, .hint
+    {
+        animation-delay: 95ms;
+    }
+
+    .pick
+    {
+        animation-delay: 140ms;
+    }
+
+    .formats
+    {
+        animation-delay: 180ms;
+    }
+
+    .drop
+    {
+        transition: background-color 190ms;
+    }
+
+    .artwork
+    {
+        transform-origin: 50% 75%;
+        transition: transform 410ms var(--spring);
+    }
+
+    .drop.over .artwork
+    {
+        transform: translateY(-9px) scale(1.065);
+    }
+
+    .over .boundary rect
+    {
+        animation: march 980ms linear infinite;
+    }
+
+    .desktop, .status-row > span, .compare svg
+    {
+        animation: fade 190ms ease-out;
+    }
+
+    .scan-tiles, .scan-edge
+    {
+        animation: sweep 1450ms ease-in-out infinite alternate;
+    }
+
+    .scan-edge
+    {
+        animation-name: scan;
+    }
+
+    .spin
+    {
+        animation: rotate 1050ms linear infinite;
+    }
+
+    .status-stages .lucide-check
+    {
+        animation: confirm 280ms var(--spring);
+    }
+
+    .meter-fill
+    {
+        overflow: hidden;
+        transition: transform 240ms var(--settle);
+    }
+
+    .meter-fill::after
+    {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 35%;
+        background: linear-gradient(to right, transparent, var(--paper), transparent);
+        opacity: .35;
+        animation: gloss 1750ms ease-in-out infinite;
+    }
+
+    .result
+    {
+        animation: fade 240ms ease-out;
+    }
+
+    .original
+    {
+        transition: clip-path 540ms var(--sweep);
+    }
+
+    .seam
+    {
+        transition: transform 540ms var(--sweep);
+    }
+
+    .icon, .secondary, .primary, .text-btn, .select-preset
+    {
+        transition: transform var(--press) var(--settle), opacity 160ms, background-color 160ms;
+    }
+
+    :is(button, a, .input-button):not(:disabled):active
+    {
+        transform: scale(.965);
+    }
+
+    .pick .lucide, .exports a .lucide
+    {
+        --travel: -3px;
+    }
+
+    .exports a .lucide
+    {
+        --travel: 3px;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)
+{
+    .drop:not(.over):hover .artwork
+    {
+        transform: translateY(-4px) rotate(1deg);
+    }
+
+    .pick:hover .lucide, .exports a:hover .lucide
+    {
+        animation: arrow 410ms var(--settle);
+    }
+
+    .primary:not(:active, :disabled):hover
+    {
+        opacity: .88;
+        transform: translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    *, *::before, *::after, dialog::backdrop
+    {
+        animation: none !important;
+        transition: none !important;
+    }
+}
